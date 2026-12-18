@@ -86,6 +86,11 @@ class GymModel(app: Application) : AndroidViewModel(app) {
 
     init { load() }
 
+    override fun onCleared() {
+        database.close()
+        super.onCleared()
+    }
+
     fun load() = run("Could not read the gym log. Your data has not been overwritten.") {
         book = withContext(Dispatchers.IO) { database.log().read() }
     }

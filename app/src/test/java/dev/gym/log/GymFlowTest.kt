@@ -151,7 +151,10 @@ class GymFlowTest {
         waitForClose()
         click("Hidden (1)")
         click("Restore")
-        waitFor("Crunches")
+        // The name is also present in the hidden section while the write is pending.
+        ui.waitUntil(5000) {
+            ui.onAllNodesWithContentDescription("Crunches, set 1").fetchSemanticsNodes().isNotEmpty()
+        }
         click("Crunches")
         tool("Hide for this day")
         waitForClose()
