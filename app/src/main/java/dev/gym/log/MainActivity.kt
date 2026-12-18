@@ -96,6 +96,7 @@ private fun GymCompanion(vm: GymModel, book: Logbook, theme: Theme, changeTheme:
                 else key(day.id) {
                     DayScreen(day, live, back,
                         finish = { vm.commit(book.finish()) { page = HOME } },
+                        deleteDay = { vm.commit(book.deletePastDay(day.id)) { page = HISTORY } },
                         save = { updated, done -> vm.commit(book.update(updated), done) })
                 }
             }

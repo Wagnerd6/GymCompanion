@@ -32,23 +32,29 @@ private const val ADD = "new-exercise"
 @Composable
 fun DayScreen(
     day: GymDay, live: Boolean, back: () -> Unit, finish: () -> Unit,
+    deleteDay: () -> Unit,
     save: (GymDay, onSaved: () -> Unit) -> Unit,
 ) {
     var edit by rememberSaveable { mutableStateOf<String?>(null) }
     var setIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var preview by rememberSaveable { mutableStateOf<String?>(null) }
     var finishing by rememberSaveable { mutableStateOf(false) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
     val shown = day.exercises.filterNot { it.hidden }
     val hidden = day.exercises.filter { it.hidden }
 
     Box(Modifier.fillMaxSize().then(if (edit != null) Modifier.clearAndSetSemantics { } else Modifier)) {
         Column {
             PageTop(if (live) "Gym Day" else "Past Gym Day", day.date.displayDate("EEE, MMM d, yyyy"), back) {
-                Button(
-                    onClick = { if (live) finishing = true else back() },
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                    shape = RoundedCornerShape(14.dp),
-                ) { Text(if (live) "Finish" else "Done") }
+                if (live) {
+                    Button(
+                        onClick = { finishing = true },
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                        shape = RoundedCornerShape(14.dp),
+                    ) { Text("Finish") }
+                } else {
+                    Tool(Symbol.Trash, "Delete gym day", Danger) { deleting = true }
+                }
             }
             if (day.exercises.isEmpty()) {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -84,6 +90,11 @@ fun DayScreen(
         }
     }
     preview?.let { PhotoView(it) { preview = null } }
+    if (deleting) {
+        Confirm("Delete gym day?",
+            "Are you sure you want to permanently delete the entire workout from ${day.date.displayDate("MMMM d, yyyy")}? This cannot be undone.",
+            "Delete", { deleting = false }, deleteDay)
+    }
     if (finishing) {
         val n = shown.count { it.done }
         Confirm("Finish gym day?",

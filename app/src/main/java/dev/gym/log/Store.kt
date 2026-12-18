@@ -36,6 +36,9 @@ abstract class LogDao {
     @Query("DELETE FROM Snapshot WHERE `key` = 'active'")
     abstract fun clearActive()
 
+    @Query("DELETE FROM Snapshot WHERE `key` = 'day:' || :id")
+    abstract fun deleteDay(id: String)
+
     fun read(): Logbook {
         val records = rows().associate { it.key to it.data }
         return Logbook(
@@ -63,10 +66,11 @@ abstract class LogDao {
         }
         if (old.routine !== next.routine) put(Snapshot("routine", logJson.encodeToString(next.routine)))
         if (old.history !== next.history) {
-            val previous = old.history.associateBy { it.id }
+            val previous = old.history.associateByTo(mutableMapOf()) { it.id }
             for (day in next.history) {
-                if (day !== previous[day.id]) put(Snapshot("day:${day.id}", logJson.encodeToString(day)))
+                if (day !== previous.remove(day.id)) put(Snapshot("day:${day.id}", logJson.encodeToString(day)))
             }
+            previous.keys.forEach { deleteDay(it) }
         }
     }
 }
@@ -98,7 +102,14 @@ class GymModel(app: Application) : AndroidViewModel(app) {
     fun commit(next: Logbook, saved: () -> Unit = {}) {
         val old = book ?: return
         run("Could not save your changes. Check the available storage and try again.") {
-            withContext(Dispatchers.IO) { database.log().save(old, next) }
+            withContext(Dispatchers.IO) {
+                database.log().save(old, next)
+                // A machine photo can still be in the routine, an open day or another past day.
+                if (next.history.size < old.history.size) {
+                    val app = getApplication<Application>()
+                    (old.photoNames() - next.photoNames()).forEach { app.deleteFile(it) }
+                }
+            }
             book = next
             saved()
         }

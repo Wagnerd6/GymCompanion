@@ -38,6 +38,20 @@ class WorkoutTest {
         assertNull("0.0001".grams())
     }
 
+    @Test fun deletingNewestRestoresPreviousWeightsAndSkippedRows() {
+        val skipped = Exercise("Crunches", hidden = true)
+        val first = GymDay(listOf(skipped, row))
+        val latest = GymDay(listOf(Exercise("Press", 45000)), date = first.date)
+        val log = Logbook(active = latest, history = listOf(first)).finish()
+        val after = log.deletePastDay(latest.id)
+        assertEquals(listOf(first), after.history)
+        assertEquals(listOf(skipped.copy(hidden = false), butterfly.copy(weight = 25000)),
+            after.start().active!!.exercises)
+        assertTrue(after.deletePastDay(first.id).start().active!!.exercises.isEmpty())
+        val corrected = log.update(latest.copy(exercises = emptyList()))
+        assertEquals(latest.exercises, corrected.deletePastDay(first.id).routine)
+    }
+
     @Test fun skipDeleteAndHistoryEditsAreIsolated() {
         val sit = Exercise("Push-ups", hidden = true)
         val day = GymDay(listOf(row, sit)).move(sit.id, row.id)
@@ -56,6 +70,27 @@ class WorkoutTest {
 
 @RunWith(RobolectricTestRunner::class)
 class DatabaseTest {
+    @Test fun deletionPersistsWithoutChangingAnOpenWorkout() {
+        val db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), GymDatabase::class.java)
+            .allowMainThreadQueries().build()
+        try {
+            val dao = db.log()
+            val previous = GymDay(listOf(Exercise("Row", 35000)))
+            val newest = GymDay(listOf(Exercise("Press", 55000)))
+            val active = GymDay(listOf(Exercise("Press", 60000, sets = List(3) { LiftSet(9) })))
+            val book = Logbook(active, newest.exercises, listOf(newest, previous))
+            dao.replace(book)
+            dao.save(book, book.deletePastDay(newest.id))
+            val restored = dao.read()
+            assertEquals(listOf(previous), restored.history)
+            assertEquals(previous.exercises, restored.routine)
+            assertEquals(active, restored.start().active)
+            assertEquals(60000, restored.finish().start().active!!.exercises.single().weight)
+            dao.save(restored, restored.deletePastDay(previous.id))
+            assertEquals(Logbook(active = active), dao.read())
+        } finally { db.close() }
+    }
+
     @Test fun resumeFinishAndCorrectWithoutChangingRoutine() {
         val db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), GymDatabase::class.java)
             .allowMainThreadQueries().build()

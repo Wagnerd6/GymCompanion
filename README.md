@@ -17,13 +17,15 @@ A single-routine workout log for Android 8.0 and up. The app runs offline, has n
 5. Hold and drag a row to reorder it. Leave a row empty to skip it, or use the crossed-out eye to hide it. Expand **Hidden** to restore it. The trash icon removes an exercise from the current and future routine.
 6. **Finish** records the day using the phone's date at the start of the workout. The next day keeps the order, restores skipped exercises and clears all reps. Each exercise starts at the weight of the last set with reps. If there was no such set, it keeps its main weight.
 
-**History** opens a dated list of workouts. Changes to a saved workout only affect that entry.
+**History** opens a dated list of workouts. Edits to a saved workout only affect that entry.
+
+To permanently delete a workout, open it in **History**, tap the trash icon, check the date and confirm **Delete**. Choose **Cancel** to keep it. Deleting the latest workout makes **New Gym Day** use the exercises and last weights from the newest remaining workout. If history is empty, the next day starts empty. **Continue Gym Day** always keeps your current session, including any reps and weight changes you have logged.
 
 ## Installation and data
 
-Sign in to GitHub on your phone and [download the signed APK](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/GymCompanion-1.0.1.apk). You can also use **Download raw file** on the [APK file page](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.1.apk). Open it on Android and allow installation from the browser or file manager if prompted.
+Sign in to GitHub on your phone and [download the signed APK](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/GymCompanion-1.0.2.apk). You can also use **Download raw file** on the [APK file page](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.2.apk). Open it on Android and allow installation from the browser or file manager if prompted.
 
-Install 1.0.1 directly over 1.0.0 to keep your data. Open the gear on the main menu for six dark themes and file transfer.
+Install 1.0.2 directly over 1.0.0 or 1.0.1 to keep your data. Open the gear on the main menu for six dark themes and file transfer.
 
 ### History files
 

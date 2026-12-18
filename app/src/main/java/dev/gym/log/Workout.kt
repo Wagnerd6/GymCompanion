@@ -93,6 +93,16 @@ data class Logbook(
     fun update(day: GymDay): Logbook = if (day.id == active?.id) copy(active = day)
         else copy(history = history.map { if (it.id == day.id) day else it })
 
+    fun deletePastDay(id: String): Logbook {
+        val index = history.indexOfFirst { it.id == id }
+        if (index < 0) return this
+        val remaining = history.toMutableList().apply { removeAt(index) }
+        // History is newest first, including when two workouts share a date.
+        val next = if (index == 0) remaining.firstOrNull()?.exercises.orEmpty().map { it.forNextDay() }
+            else routine
+        return copy(history = remaining, routine = next)
+    }
+
     // Freeze the next routine separately so corrections never rewrite its defaults.
     fun finish(): Logbook {
         val day = requireNotNull(active)
