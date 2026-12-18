@@ -253,24 +253,43 @@ private fun ExerciseRow(
                     fontWeight = FontWeight.Bold)
                 if (item.weight != null) Text("kg", fontSize = 12.sp, color = Muted)
             }
-            repeat(3) { i ->
-                val set = item.sets.getOrNull(i)
-                val reps = set?.reps
-                Box(Modifier.width(49.dp).heightIn(min = 50.dp)
-                    .semantics { contentDescription = "${item.name}, set ${i + 1}" }
-                    .clickable(role = Role.Button) { open(i) }.padding(horizontal = 3.dp),
-                    contentAlignment = Alignment.Center) {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp))
-                        .background(if (reps == null) Surface else accent.copy(.105f))
-                        .heightIn(min = 42.dp).padding(vertical = 3.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Text(reps?.toString() ?: "–", color = if (reps == null) Muted else accent,
-                            fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                        set?.weight?.let { Text("${it.kg()} kg", fontSize = 10.sp, color = Paper, textAlign = TextAlign.Center) }
+            Column {
+                repeat(if (item.alternatingSides) 2 else 1) { side ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        val label = if (side == 0) "Left" else "Right"
+                        if (item.alternatingSides) {
+                            Text(label.take(1), Modifier.width(18.dp), color = Muted, fontSize = 14.sp,
+                                textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                        }
+                        repeat(3) { column ->
+                            val set = item.sets.getOrNull(column)
+                            val reps = if (side == 0) set?.reps else item.rightReps?.getOrNull(column)
+                            val description = if (item.alternatingSides) "${item.name}, $label" else item.name
+                            SetCell(reps, set?.weight, "$description, set ${column + 1}") {
+                                open(side * 3 + column)
+                            }
+                        }
                     }
                 }
             }
         }
         HorizontalDivider(color = Rule, modifier = Modifier.padding(horizontal = 16.dp))
+    }
+}
+
+@Composable
+private fun SetCell(reps: Int?, weight: Int?, description: String, open: () -> Unit) {
+    Box(Modifier.width(49.dp).heightIn(min = 50.dp)
+        .semantics { contentDescription = description }
+        .clickable(role = Role.Button, onClick = open).padding(horizontal = 3.dp),
+        contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp))
+            .background(if (reps == null) Surface else accent.copy(.105f))
+            .heightIn(min = 42.dp).padding(vertical = 3.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(reps?.toString() ?: "–", color = if (reps == null) Muted else accent,
+                fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            weight?.let { Text("${it.kg()} kg", fontSize = 10.sp, color = Paper, textAlign = TextAlign.Center) }
+        }
     }
 }

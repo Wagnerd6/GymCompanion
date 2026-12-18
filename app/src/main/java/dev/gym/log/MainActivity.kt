@@ -156,7 +156,7 @@ private fun History(days: List<GymDay>, back: () -> Unit, select: (String) -> Un
                     Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
                         Text(day.date.displayDate("EEE, MMM d, yyyy"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         val count = day.exercises.count { it.done }
-                        val sets = day.exercises.filter { it.done }.sumOf { it.sets.count { set -> set.reps != null } }
+                        val sets = day.exercises.filter { it.done }.sumOf { it.setCount }
                         Text("${countLabel(count, "exercise")}  ·  ${countLabel(sets, "set")}",
                             fontSize = 14.sp, color = Muted)
                     }
@@ -211,6 +211,12 @@ private fun Settings(theme: Theme, pick: (Theme) -> Unit, back: () -> Unit, vm: 
             Text("A ZIP backup also includes your current gym day and photos. Save one before uninstalling GymCompanion.",
                 fontSize = 15.sp, lineHeight = 22.sp, color = Muted)
             BackupActions(vm)
+            Spacer(Modifier.height(20.dp))
+            HorizontalDivider(color = Rule)
+            Row(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
+                Text("Current version", Modifier.weight(1f), color = Muted)
+                Text(BuildConfig.VERSION_NAME, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

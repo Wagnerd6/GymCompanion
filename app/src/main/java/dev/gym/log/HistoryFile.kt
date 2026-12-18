@@ -35,11 +35,19 @@ private data class HistoryRow(
     val skipped: Boolean = false,
     val stepKg: Double? = null,
     val setWeightsKg: List<Double?> = emptyList(),
+    val alternatingSides: Boolean = false,
+    val rightReps: List<Int?> = emptyList(),
 ) {
-    fun exercise(): Exercise {
+    fun exercise(version: Int): Exercise {
         require(reps.isEmpty() || reps.size == 3)
         require(setWeightsKg.isEmpty() || setWeightsKg.size == reps.size)
+        require(alternatingSides || rightReps.isEmpty())
         return Exercise(
+            rightReps = when {
+                alternatingSides -> rightReps
+                version == 1 && legacyAlternating(name) -> reps
+                else -> null
+            },
             id = checkedId(id), name = name, weight = weightKg?.toGrams(), step = stepKg?.toGrams(),
             hidden = skipped, sets = reps.mapIndexed { i, n -> LiftSet(n, setWeightsKg.getOrNull(i)?.toGrams()) },
         )
@@ -55,20 +63,21 @@ fun Logbook.writeHistory(output: OutputStream) {
         HistoryDay(day.id, day.date, day.exercises.map { e ->
             HistoryRow(e.id, e.name, e.weight?.kg()?.toDouble(), e.sets.map { it.reps },
                 e.hidden, e.step?.kg()?.toDouble(),
-                if (e.sets.any { it.weight != null }) e.sets.map { it.weight?.kg()?.toDouble() } else emptyList())
+                if (e.sets.any { it.weight != null }) e.sets.map { it.weight?.kg()?.toDouble() } else emptyList(),
+                e.alternatingSides, e.rightReps.orEmpty())
         })
     }
-    val bytes = historyJson.encodeToString(HistoryFile(1, days)).toByteArray()
+    val bytes = historyJson.encodeToString(HistoryFile(2, days)).toByteArray()
     require(bytes.size <= MAX_LOG)
     output.write(bytes)
 }
 
 fun Logbook.withHistory(input: InputStream): Logbook {
     val file = historyJson.decodeFromString<HistoryFile>(input.readLimited(MAX_LOG).decodeToString())
-    require(file.version == 1)
+    require(file.version in 1..2)
     val existing = history.mapTo(mutableSetOf()) { it.id }
     val incoming = file.days.map { day ->
-        val entry = GymDay(day.exercises.map { it.exercise() }, day.date, checkedId(day.id))
+        val entry = GymDay(day.exercises.map { it.exercise(file.version) }, day.date, checkedId(day.id))
         require(entry.id != active?.id && logJson.encodeToString(entry).toByteArray().size < 1_000_000)
         entry
     }

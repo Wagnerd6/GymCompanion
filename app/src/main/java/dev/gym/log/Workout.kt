@@ -20,9 +20,13 @@ fun String.grams(): Int? = toBigDecimalOrNull()
 data class LiftSet(val reps: Int? = null, val weight: Int? = null) {
     init {
         require(reps == null || reps in 1..999)
-        require(weight == null || (weight in 0..MAX_GRAMS && reps != null))
+        require(weight == null || weight in 0..MAX_GRAMS)
     }
 }
+
+// Only old snapshots and backups lack the rightReps key. An explicit null stays single-sided.
+internal fun legacyAlternating(name: String) =
+    name.equals("Cable row LR", ignoreCase = true) || name.equals("Side plank LR", ignoreCase = true)
 
 @Serializable
 data class Exercise(
@@ -33,6 +37,8 @@ data class Exercise(
     val id: String = UUID.randomUUID().toString(),
     val hidden: Boolean = false,
     val sets: List<LiftSet> = emptyList(),
+    // null = single row, empty = alternating with no sets entered yet.
+    val rightReps: List<Int?>? = if (legacyAlternating(name)) sets.map { it.reps } else null,
 ) {
     init {
         require(name.isNotBlank())
@@ -40,17 +46,22 @@ data class Exercise(
         require(step == null || (weight != null && step in 1..MAX_GRAMS))
         require(photo == null || photo.matches(Regex("[0-9a-f-]{36}[.]jpg")))
         require(sets.isEmpty() || sets.size == 3)
-        require(weight != null || sets.all { it.weight == null })
+        require(rightReps == null || (rightReps.size == sets.size && rightReps.all { it == null || it in 1..999 }))
+        sets.forEachIndexed { i, set -> require(set.weight == null || (weight != null && logged(i))) }
     }
 
-    val done get() = !hidden && sets.any { it.reps != null }
+    val alternatingSides get() = rightReps != null
+    private fun logged(i: Int) = sets[i].reps != null || rightReps?.get(i) != null
+    val done get() = !hidden && sets.indices.any { logged(it) }
+    val setCount get() = sets.count { it.reps != null } + rightReps.orEmpty().count { it != null }
 
     // An untouched row has no sets. An explicitly saved blank row has three empty sets.
     fun editorSets() = sets.ifEmpty { List(3) { LiftSet(12) } }
 
     fun forNextDay(): Exercise {
-        val last = if (hidden) null else sets.lastOrNull { it.reps != null }
-        return copy(weight = last?.weight ?: weight, hidden = false, sets = emptyList())
+        val last = if (hidden) null else sets.indices.lastOrNull { logged(it) }
+        return copy(weight = last?.let { sets[it].weight } ?: weight, hidden = false,
+            sets = emptyList(), rightReps = rightReps?.let { emptyList() })
     }
 }
 

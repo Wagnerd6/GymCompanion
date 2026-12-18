@@ -13,6 +13,8 @@ data class EditorDraft(
     val reps: List<String> = emptyList(),
     val custom: List<String> = emptyList(),
     val photo: String? = null,
+    val alternatingSides: Boolean = false,
+    val rightReps: List<String> = emptyList(),
 ) {
     companion object {
         fun from(item: Exercise?) = if (item == null) EditorDraft() else EditorDraft(
@@ -23,22 +25,38 @@ data class EditorDraft(
             reps = item.editorSets().map { it.reps?.toString().orEmpty() },
             custom = item.editorSets().map { it.weight?.kg().orEmpty() },
             photo = item.photo,
+            alternatingSides = item.alternatingSides,
+            rightReps = item.rightReps?.ifEmpty { List(3) { 12 } }?.map { it?.toString().orEmpty() }.orEmpty(),
         )
+    }
+
+    fun toggleSides() = copy(
+        alternatingSides = !alternatingSides,
+        rightReps = rightReps.ifEmpty { reps },
+    )
+
+    // Cells 0..2 are left, 3..5 right. Both rows use the same three weight overrides.
+    fun nextCell(index: Int): Int? = when {
+        !alternatingSides -> (index + 1).takeIf { it < 3 }
+        index < 3 -> index + 3
+        index < 5 -> index - 2
+        else -> null
     }
 
     fun read(field: Field, index: Int) = when (field) {
         Field.WEIGHT -> weight
         Field.STEP -> step
-        Field.REPS -> reps[index]
-        Field.CUSTOM -> custom[index]
+        Field.REPS -> if (index < 3) reps[index] else rightReps[index - 3]
+        Field.CUSTOM -> custom[index % 3]
         Field.NONE -> ""
     }
 
     fun change(field: Field, index: Int, value: String): EditorDraft = when (field) {
         Field.WEIGHT -> copy(weight = value)
         Field.STEP -> copy(step = value)
-        Field.REPS -> copy(reps = reps.toMutableList().apply { set(index, value) })
-        Field.CUSTOM -> copy(custom = custom.toMutableList().apply { set(index, value) })
+        Field.REPS -> if (index < 3) copy(reps = reps.toMutableList().apply { set(index, value) })
+            else copy(rightReps = rightReps.toMutableList().apply { set(index - 3, value) })
+        Field.CUSTOM -> copy(custom = custom.toMutableList().apply { set(index % 3, value) })
         Field.NONE -> this
     }
 
@@ -46,7 +64,7 @@ data class EditorDraft(
         name.isBlank() -> "Enter an exercise name."
         !bodyweight && weight.grams() == null -> "Enter a weight or select Bodyweight."
         !bodyweight && step.isNotEmpty() && (step.grams() ?: 0) <= 0 -> "Enter a positive step or clear it."
-        reps.any { it.isNotEmpty() && it.toIntOrNull() !in 1..999 } -> "Enter 1–999 reps or clear the field."
+        (if (alternatingSides) reps + rightReps else reps).any { it.isNotEmpty() && it.toIntOrNull() !in 1..999 } -> "Enter 1–999 reps or clear the field."
         else -> null
     }
 
@@ -58,8 +76,10 @@ data class EditorDraft(
             weight = if (bodyweight) null else weight.grams(),
             step = if (bodyweight) null else step.grams(),
             photo = photo,
+            rightReps = if (alternatingSides) rightReps.map { it.toIntOrNull() } else null,
             sets = reps.mapIndexed { i, value ->
-                LiftSet(value.toIntOrNull(), if (bodyweight || value.isEmpty()) null else custom[i].grams())
+                val logged = value.isNotEmpty() || (alternatingSides && rightReps[i].isNotEmpty())
+                LiftSet(value.toIntOrNull(), if (!bodyweight && logged) custom[i].grams() else null)
             },
         )
     }

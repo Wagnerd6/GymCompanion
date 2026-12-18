@@ -17,15 +17,25 @@ A single-routine workout log for Android 8.0 and up. The app runs offline, has n
 5. Hold and drag a row to reorder it. Leave a row empty to skip it, or use the crossed-out eye to hide it. Expand **Hidden** to restore it. The trash icon removes an exercise from the current and future routine.
 6. **Finish** records the day using the phone's date at the start of the workout. The next day keeps the order, restores skipped exercises and clears all reps. Each exercise starts at the weight of the last set with reps. If there was no such set, it keeps its main weight.
 
+### Alternating sides
+
+Check **Alternating sides** below **Bodyweight** to log three sets per side. Tap any left or right cell to edit its reps. **Next side** moves from left to right, and **Next set** moves to the next left cell. The main weight and any weight override for a given set apply to both sides. Each filled cell counts as a set in History.
+
+<img src="docs/alternating.png" width="300" alt="Exercise editor showing separate left and right reps and a shared set weight">
+
+GymCompanion 1.0.4 recognizes **Cable row LR** and **Side plank LR** in older saved workouts, routines, history files and backups. For these exercises it copies the original reps to both sides. You can edit each side separately or turn off the option. If you have already imported the December workout, just install the update.
+
+### History
+
 **History** opens a dated list of workouts. Edits to a saved workout only affect that entry.
 
 To permanently delete a workout, open it in **History**, tap the trash icon, check the date and confirm **Delete**. Choose **Cancel** to keep it. Deleting the latest workout makes **New Gym Day** use the exercises and last weights from the newest remaining workout. If history is empty, the next day starts empty. **Continue Gym Day** always keeps your current session, including any reps and weight changes you have logged.
 
 ## Installation and data
 
-Sign in to GitHub on your phone and [download the signed APK](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/GymCompanion-1.0.3.apk). You can also use **Download raw file** on the [APK file page](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.3.apk). Open it on Android and allow installation from the browser or file manager if prompted.
+Sign in to GitHub on your phone and [download the signed APK](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/GymCompanion-1.0.4.apk). You can also use **Download raw file** on the [APK file page](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.4.apk). Open it on Android and allow installation from the browser or file manager if prompted.
 
-Install 1.0.3 directly over any earlier version to keep your data. Open the gear on the main menu for six dark themes and file transfer.
+Install 1.0.4 directly over any earlier version to keep your data. Open the gear on the main menu for six dark themes and file transfer. **Current version** appears at the bottom of Settings.
 
 ### History files
 
@@ -33,7 +43,7 @@ Install 1.0.3 directly over any earlier version to keep your data. Open the gear
 2. Open **Settings → Import history**, select the JSON file, and confirm **Import**.
 3. **History** shows the finished days. When the newest day comes from the file, its exercises and last weights populate the next routine. An already open empty day gets the same list. Sessions with exercises stay intact. Importing the same day again keeps local changes and avoids duplicates.
 
-The JSON contains finished sessions, exercise names, weights in kilograms, increments, reps, optional per-set weights and skipped rows. Photos and unfinished sessions are included in ZIP backups only. Both formats are unencrypted.
+Version 1.0.4 reads both versions of the history format and writes version 2. The JSON contains finished sessions, exercise names, weights in kilograms, increments, reps, optional per-set weights and skipped rows. Photos and unfinished sessions are included in ZIP backups only. Both formats are unencrypted.
 
 ### Full backup
 

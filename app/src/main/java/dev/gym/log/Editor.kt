@@ -2,6 +2,7 @@ package dev.gym.log
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -47,6 +48,8 @@ fun ExerciseEditor(
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val typing = field != Field.NONE
     val editingSet = field == Field.REPS || field == Field.CUSTOM
+    val nextCell = if (editingSet) draft.nextCell(index) else null
+    var merging by rememberSaveable { mutableStateOf(false) }
     val dismiss = { if (typing) field = Field.NONE else close() }
 
     // Stay inside the activity's inset-aware bounds, including on three-button navigation.
@@ -98,22 +101,32 @@ fun ExerciseEditor(
                                 }, color = Muted, fontSize = 14.sp)
                         }
                         if (original != null && (!typing || editingSet)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                repeat(3) { i ->
-                                    val custom = draft.custom[i].takeIf { it.isNotEmpty() && !draft.bodyweight }
-                                    ValueBox("Set ${i + 1}", draft.reps[i].ifEmpty { "–" },
-                                        Modifier.weight(1f), active = editingSet && index == i,
-                                        note = custom?.let { "$it kg" },
-                                        selected = selected && field == Field.REPS && index == i,
-                                    ) { select(Field.REPS, i) }
+                            repeat(if (draft.alternatingSides) 2 else 1) { side ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    if (draft.alternatingSides) {
+                                        Text(if (side == 0) "Left" else "Right", Modifier.width(40.dp),
+                                            fontSize = 14.sp, color = Muted, fontWeight = FontWeight.Bold)
+                                    }
+                                    repeat(3) { column ->
+                                        val i = side * 3 + column
+                                        val custom = draft.custom[column].takeIf { it.isNotEmpty() && !draft.bodyweight }
+                                        ValueBox("Set ${column + 1}", draft.read(Field.REPS, i).ifEmpty { "–" },
+                                            Modifier.weight(1f), active = editingSet && index == i,
+                                            note = custom?.let { "$it kg" },
+                                            selected = selected && field == Field.REPS && index == i,
+                                        ) { select(Field.REPS, i) }
+                                    }
                                 }
                             }
                         }
                         if (typing) {
                             when (field) {
                                 Field.CUSTOM -> {
+                                    if (draft.alternatingSides) Text("This weight applies to both sides.",
+                                        color = Muted, fontSize = 14.sp)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        ValueBox("Set ${index + 1} weight (kg)", draft.custom[index].ifEmpty { "–" },
+                                        ValueBox("Set ${index % 3 + 1} weight (kg)", draft.custom[index % 3].ifEmpty { "–" },
                                             Modifier.weight(1f), active = true, selected = selected) {
                                             selected = true
                                         }
@@ -148,23 +161,36 @@ fun ExerciseEditor(
                 error?.let { Text(it, color = Danger, modifier = Modifier.padding(vertical = 8.dp)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (typing) Box(Modifier.weight(1f)) {
-                        Action(if (editingSet && index < 2) "Next set" else "Done", primary = false) {
-                            if (editingSet && index < 2) select(Field.REPS, index + 1)
+                        val nextLabel = when {
+                            nextCell == null -> "Done"
+                            nextCell >= 3 -> "Next side"
+                            else -> "Next set"
+                        }
+                        Action(nextLabel, primary = false) {
+                            if (nextCell != null) select(Field.REPS, nextCell)
                             else select(Field.NONE)
                         }
                     }
                     Box(Modifier.weight(1f)) {
                         Action(if (original == null && !typing) "Add exercise" else "Save") {
                             val issue = draft.error()
-                            if (issue == null) save(draft.exercise(original))
-                            else {
-                                select(Field.NONE)
-                                error = issue
+                            when {
+                                issue != null -> {
+                                    select(Field.NONE)
+                                    error = issue
+                                }
+                                original?.alternatingSides == true && !draft.alternatingSides &&
+                                    draft.rightReps != draft.reps -> merging = true
+                                else -> save(draft.exercise(original))
                             }
                         }
                     }
                 }
             }
+        }
+        if (merging) {
+            Confirm("Turn off alternating sides?", "Only the left row will be saved. The right row has different reps.",
+                "Keep left only", { merging = false }) { save(draft.exercise(original)) }
         }
         if (deleting) {
             Confirm("Delete ${original?.name}?",
@@ -191,14 +217,8 @@ private fun ExerciseDetails(draft: EditorDraft, change: (EditorDraft) -> Unit, s
         )
         PhotoPicker(draft.photo) { change(draft.copy(photo = it)) }
     }
-    Row(Modifier.fillMaxWidth().clickable(role = Role.Checkbox) {
-        change(draft.copy(bodyweight = !draft.bodyweight))
-    }, verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked = draft.bodyweight, onCheckedChange = null, modifier = Modifier.padding(10.dp))
-        Text("Bodyweight")
-    }
+    val step = draft.step.grams()?.takeIf { it > 0 }
     if (!draft.bodyweight) {
-        val step = draft.step.grams()?.takeIf { it > 0 }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (step != null) Tool(Symbol.Minus, "Decrease weight", accent, true) {
@@ -210,12 +230,28 @@ private fun ExerciseDetails(draft: EditorDraft, change: (EditorDraft) -> Unit, s
                 if (next <= MAX_GRAMS) change(draft.copy(weight = next.kg()))
             }
         }
+    }
+    Column {
+        ExerciseOption("Bodyweight", draft.bodyweight) { change(draft.copy(bodyweight = it)) }
+        ExerciseOption("Alternating sides", draft.alternatingSides) { change(draft.toggleSides()) }
+    }
+    if (!draft.bodyweight) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { select(Field.STEP) }
             .heightIn(min = 48.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Weight step", Modifier.weight(1f))
             Text(if (step == null) "Optional" else "${step.kg()} kg", color = accent)
             Glyph(Symbol.Next, Muted, 17)
         }
+    }
+}
+
+@Composable
+private fun ExerciseOption(label: String, checked: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        .toggleable(checked, role = Role.Checkbox, onValueChange = change),
+        verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked, onCheckedChange = null, modifier = Modifier.padding(10.dp))
+        Text(label)
     }
 }
 
