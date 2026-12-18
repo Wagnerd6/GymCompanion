@@ -20,7 +20,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 private const val LOG_FILE = "gym-log-v1.json"
-private const val MAX_LOG = 12 * 1024 * 1024
+internal const val MAX_LOG = 12 * 1024 * 1024
 private const val MAX_PHOTO = 6 * 1024 * 1024
 
 fun Logbook.photoNames(): Set<String> =
@@ -41,7 +41,7 @@ fun Logbook.exportTo(output: OutputStream, photos: File) {
     }
 }
 
-private fun InputStream.readLimited(limit: Int): ByteArray {
+internal fun InputStream.readLimited(limit: Int): ByteArray {
     val result = ByteArrayOutputStream()
     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
     while (true) {
@@ -103,7 +103,7 @@ fun BackupActions(vm: GymModel) {
     }
     val import = rememberLauncherForActivityResult(OpenDocument()) { pending = it }
     Row {
-        TextButton(enabled = !vm.busy, onClick = { export.launch("Gym-Log-${LocalDate.now()}.zip") }) {
+        TextButton(enabled = !vm.busy, onClick = { export.launch("GymCompanion-${LocalDate.now()}.zip") }) {
             Text("Save backup")
         }
         TextButton(enabled = !vm.busy, onClick = { import.launch(arrayOf("application/zip", "application/x-zip-compressed")) }) {

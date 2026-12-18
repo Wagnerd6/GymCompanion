@@ -20,6 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,6 +32,7 @@ import java.time.LocalDate
 class MainActivity : ComponentActivity() {
     private val vm: GymModel by viewModels()
 
+    @OptIn(ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -38,11 +43,12 @@ class MainActivity : ComponentActivity() {
                 mutableStateOf(Theme.entries.find { it.name == prefs.getString("theme", null) } ?: Theme.LIME)
             }
             GymTheme(theme) {
-                Box(Modifier.fillMaxSize().background(Ink).safeDrawingPadding(),
+                Box(Modifier.fillMaxSize().background(Ink)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.navigationBarsIgnoringVisibility)),
                     contentAlignment = Alignment.TopCenter) {
                     val book = vm.book
                     if (book == null) CircularProgressIndicator(Modifier.align(Alignment.Center))
-                    else GymLog(vm, book, theme) {
+                    else GymCompanion(vm, book, theme) {
                         theme = it
                         prefs.edit().putString("theme", it.name).apply()
                     }
@@ -67,7 +73,7 @@ private const val HISTORY = "history"
 private const val SETTINGS = "settings"
 
 @Composable
-private fun GymLog(vm: GymModel, book: Logbook, theme: Theme, changeTheme: (Theme) -> Unit) {
+private fun GymCompanion(vm: GymModel, book: Logbook, theme: Theme, changeTheme: (Theme) -> Unit) {
     var page by rememberSaveable { mutableStateOf(HOME) }
     val back = {
         page = if (page in listOf(TODAY, HISTORY, SETTINGS)) HOME else HISTORY
@@ -101,33 +107,36 @@ private fun GymLog(vm: GymModel, book: Logbook, theme: Theme, changeTheme: (Them
 fun Home(active: GymDay?, start: () -> Unit, history: () -> Unit, settings: () -> Unit) {
     val date = active?.date ?: LocalDate.now().toString()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val height = maxHeight.coerceAtLeast(540.dp)
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = height)
-            .padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        val available = maxHeight
+        val compact = maxWidth < 360.dp
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = available)
+            .padding(horizontal = 24.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Glyph(Symbol.Calendar, accent, 20)
                 Spacer(Modifier.width(10.dp))
-                Text(date.displayDate(), Modifier.weight(1f), fontSize = 16.sp, color = Paper)
+                Text(date.displayDate(), Modifier.weight(1f), fontSize = 16.sp)
                 Tool(Symbol.Gear, "Settings", filled = true, onClick = settings)
             }
-            Spacer(Modifier.height((height * .075f - 28.dp).coerceAtLeast(4.dp)))
-            DumbbellArt(Modifier.fillMaxWidth().height((height * .36f).coerceAtMost(345.dp)))
-            Row {
-                Text("Gym", fontWeight = FontWeight.Black, fontSize = 56.sp, letterSpacing = (-3).sp)
-                Text(" Log", color = accent, fontWeight = FontWeight.Black, fontSize = 56.sp, letterSpacing = (-3).sp)
-            }
-            if (active != null) {
-                Text("${active.exercises.count { it.done }} of ${active.exercises.count { !it.hidden }} exercises logged",
-                    color = Muted, fontSize = 16.sp)
-            }
-            Spacer(Modifier.height((height * .105f - if (active != null) 18.dp else 0.dp).coerceAtLeast(20.dp)))
-            Column(Modifier.widthIn(max = 430.dp)) {
+            Column(Modifier.widthIn(max = 410.dp).heightIn(min = (available - 136.dp).coerceAtLeast(0.dp))
+                .padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center) {
+                Image(painterResource(R.drawable.companion), null, Modifier.size(82.dp))
+                Spacer(Modifier.height(8.dp))
+                Text(buildAnnotatedString {
+                    append("Gym")
+                    withStyle(SpanStyle(color = accent)) { append("Companion") }
+                }, fontWeight = FontWeight.Black, fontSize = if (compact) 32.sp else 37.sp,
+                    letterSpacing = (-1.6).sp)
+                if (active != null) {
+                    Text("${active.exercises.count { it.done }} of ${active.exercises.count { !it.hidden }} exercises logged",
+                        color = Muted, fontSize = 16.sp)
+                }
+                Spacer(Modifier.height(36.dp))
                 Action(if (active != null) "Continue Gym Day" else "New Gym Day",
-                    if (active != null) Symbol.Dumbbell else Symbol.Plus, onClick = start)
+                    if (active != null) Symbol.Next else Symbol.Plus, onClick = start)
                 Spacer(Modifier.height(14.dp))
                 Action("History", Symbol.History, primary = false, onClick = history)
             }
-            Spacer(Modifier.height(20.dp))
         }
     }
 }
@@ -190,9 +199,15 @@ private fun Settings(theme: Theme, pick: (Theme) -> Unit, back: () -> Unit, vm: 
                 }
             }
             Spacer(Modifier.height(28.dp))
-            Text("On this device", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            Text("Workout history", fontWeight = FontWeight.Bold, fontSize = 20.sp)
             Spacer(Modifier.height(8.dp))
-            Text("Your gym days and photos are stored locally. Clearing app data or uninstalling Gym Log removes them.",
+            Text("Transfer finished gym days as JSON. The latest day supplies your next routine.",
+                fontSize = 15.sp, lineHeight = 22.sp, color = Muted)
+            HistoryActions(vm)
+            Spacer(Modifier.height(22.dp))
+            Text("Full backup", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            Spacer(Modifier.height(8.dp))
+            Text("A ZIP backup also includes your current gym day and photos. Save one before uninstalling GymCompanion.",
                 fontSize = 15.sp, lineHeight = 22.sp, color = Muted)
             BackupActions(vm)
         }

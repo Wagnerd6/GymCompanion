@@ -1,16 +1,16 @@
-# Gym Log
+# GymCompanion
 
 A single-routine workout log for Android 8.0 and up. The app runs offline, has no account, and requests no internet permission. Each machine has its own weight and optional step size, even if two machines have the same name.
 
 <p>
-  <img src="docs/home.png" width="30%" alt="Gym Log home screen">
+  <img src="docs/home.png" width="30%" alt="GymCompanion home screen">
   <img src="docs/workout.png" width="30%" alt="Bodyweight and weighted rows with a set-specific weight">
   <img src="docs/reps.png" width="30%" alt="Repetition keypad">
 </p>
 
 ## First workout
 
-1. Open **New Gym Day**. The first list is empty.
+1. Open **New Gym Day**. The first list is empty unless you have imported history.
 2. Tap **+** and enter a name. Select **Bodyweight** or enter the weight in kilograms. Leave **Weight step** empty for keypad entry, or set it to the machine's increment to enable the minus and plus buttons. A machine photo is optional.
 3. Tap the row to edit it or tap a set to jump straight to its keypad. The first edit starts at 12 / 12 / 12. A digit replaces the selected number. Backspace clears the selection, and a blank set stays unlogged. Use **Different weight** to override one set.
 4. Choose **Save** to log the row. The close icon discards unconfirmed edits. Saved changes persist on the device, so you can leave and return via **Continue Gym Day**.
@@ -21,9 +21,21 @@ A single-routine workout log for Android 8.0 and up. The app runs offline, has n
 
 ## Installation and data
 
-Sign in to GitHub on your phone and [download the signed APK](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/Gym-Log-1.0.0.apk). You can also use **Download raw file** on the [APK file page](https://github.com/Wagnerd6/GymCompanion/blob/apk/Gym-Log-1.0.0.apk). Open it on Android and allow installation from the browser or file manager if prompted.
+Sign in to GitHub on your phone and [download the signed APK](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/GymCompanion-1.0.1.apk). You can also use **Download raw file** on the [APK file page](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.1.apk). Open it on Android and allow installation from the browser or file manager if prompted.
 
-The gear on the main menu opens six dark themes and local backups. **Save backup** exports the routine, active session, history and referenced photos as an unencrypted ZIP. Keep it somewhere private. **Restore backup** replaces the entire log after confirmation.
+Install 1.0.1 directly over 1.0.0 to keep your data. Open the gear on the main menu for six dark themes and file transfer.
+
+### History files
+
+1. Choose **Export history** on a device with saved gym days.
+2. Open **Settings → Import history**, select the JSON file, and confirm **Import**.
+3. **History** shows the finished days. When the newest day comes from the file, its exercises and last weights populate the next routine. An already open empty day gets the same list. Sessions with exercises stay intact. Importing the same day again keeps local changes and avoids duplicates.
+
+The JSON contains finished sessions, exercise names, weights in kilograms, increments, reps, optional per-set weights and skipped rows. Photos and unfinished sessions are included in ZIP backups only. Both formats are unencrypted.
+
+### Full backup
+
+**Save backup** exports the routine, active session, history and referenced photos as an unencrypted ZIP. Keep it somewhere private. **Restore backup** replaces the entire log after confirmation.
 
 Android requires the same signing key for in-place updates. Before uninstalling, clearing storage, switching phones or installing a differently signed build, save a backup outside the app. You can restore it from Settings after installation.
 

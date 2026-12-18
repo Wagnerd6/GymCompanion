@@ -23,8 +23,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.dialog
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -47,8 +49,11 @@ fun ExerciseEditor(
     val editingSet = field == Field.REPS || field == Field.CUSTOM
     val dismiss = { if (typing) field = Field.NONE else close() }
 
-    Dialog(onDismissRequest = dismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    // Stay inside the activity's inset-aware bounds, including on three-button navigation.
+    BackHandler(onBack = dismiss)
+    Box(Modifier.fillMaxSize().semantics { dialog() }) {
+        Spacer(Modifier.matchParentSize().background(Color.Black.copy(alpha = .64f))
+            .pointerInput(typing) { detectTapGestures { dismiss() } })
         val focus = LocalFocusManager.current
         fun select(next: Field, i: Int = index) {
             focus.clearFocus()
@@ -58,12 +63,13 @@ fun ExerciseEditor(
             selected = true
         }
 
-        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),
+        BoxWithConstraints(Modifier.fillMaxSize(),
             contentAlignment = Alignment.BottomCenter) {
             val short = maxHeight < 540.dp
             Column(Modifier.widthIn(max = 520.dp).fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                .background(Surface).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp)) {
+                .background(Surface).pointerInput(Unit) { detectTapGestures { } }
+                .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Tool(Symbol.Close, "Cancel", Muted, onClick = close)
                     Text(when {

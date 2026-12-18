@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="Gym Log"
-        android:icon="@drawable/gym_log"
+        android:label="GymCompanion"
+        android:icon="@mipmap/companion"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/local_data"

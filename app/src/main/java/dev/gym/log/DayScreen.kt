@@ -41,7 +41,7 @@ fun DayScreen(
     val shown = day.exercises.filterNot { it.hidden }
     val hidden = day.exercises.filter { it.hidden }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().then(if (edit != null) Modifier.clearAndSetSemantics { } else Modifier)) {
         Column {
             PageTop(if (live) "Gym Day" else "Past Gym Day", day.date.displayDate("EEE, MMM d, yyyy"), back) {
                 Button(
@@ -52,7 +52,7 @@ fun DayScreen(
             }
             if (day.exercises.isEmpty()) {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    EmptyState(Symbol.Dumbbell, "No exercises yet", "Tap + to add your first exercise.")
+                    EmptyState(Symbol.Plus, "No exercises yet", "Tap + to add your first exercise.")
                 }
             } else {
                 if (shown.isNotEmpty()) Headings()

@@ -104,6 +104,29 @@ class GymModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun exportHistory(file: Uri, done: () -> Unit) = run("Could not export the history file.") {
+        val app = getApplication<Application>()
+        val snapshot = requireNotNull(book)
+        withContext(Dispatchers.IO) {
+            requireNotNull(app.contentResolver.openOutputStream(file, "wt")).use(snapshot::writeHistory)
+        }
+        done()
+    }
+
+    fun importHistory(file: Uri, done: (Int) -> Unit) = run(
+        "Could not import history. Choose a GymCompanion JSON file. Your log is unchanged."
+    ) {
+        val app = getApplication<Application>()
+        val before = requireNotNull(book)
+        val next = withContext(Dispatchers.IO) {
+            val merged = requireNotNull(app.contentResolver.openInputStream(file)).use(before::withHistory)
+            if (merged !== before) database.log().replace(merged)
+            merged
+        }
+        book = next
+        done(next.history.size - before.history.size)
+    }
+
     fun export(file: Uri, done: () -> Unit) = run("Could not save the backup. Check your storage.") {
         val app = getApplication<Application>()
         val snapshot = requireNotNull(book)
@@ -134,7 +157,7 @@ class GymModel(app: Application) : AndroidViewModel(app) {
             try {
                 work()
             } catch (e: Exception) {
-                android.util.Log.e("GymLog", message, e)
+                android.util.Log.e("GymCompanion", message, e)
                 error = message
             } finally { busy = false }
         }

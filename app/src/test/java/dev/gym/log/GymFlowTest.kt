@@ -1,9 +1,11 @@
 package dev.gym.log
 
 import android.graphics.Bitmap
+import android.graphics.Insets
+import android.view.WindowInsets
+import org.junit.Assert.assertTrue
 import androidx.compose.ui.geometry.Offset
 import androidx.core.view.drawToBitmap
-import org.robolectric.shadows.ShadowDialog
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import java.io.File
@@ -37,14 +39,38 @@ class GymFlowTest {
 
     private fun tool(label: String) = ui.onNodeWithContentDescription(label).performClick()
 
-    private fun screenshot(name: String, dialog: Boolean = false) {
+    private fun screenshot(name: String) {
         val folder = System.getProperty("gym.screenshots") ?: return
         ui.waitForIdle()
         val image = ui.runOnIdle {
-            val window = if (dialog) ShadowDialog.getLatestDialog().window!! else ui.activity.window
+            val window = ui.activity.window
             window.decorView.drawToBitmap()
         }
         File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun simulateBars(keyboard: Boolean = false): Float {
+        val safeBottom = ui.runOnIdle {
+            val view = ui.activity.window.decorView
+            val bottom = if (keyboard) 520 else 96 // 260 or 48 dp at xhdpi
+            val nav = Insets.of(0, 0, 0, 96)
+            val bars = WindowInsets.Builder()
+                .setInsets(WindowInsets.Type.navigationBars(), nav)
+                .setInsetsIgnoringVisibility(WindowInsets.Type.navigationBars(), nav)
+                .setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, if (keyboard) bottom else 0))
+                .setVisible(WindowInsets.Type.ime(), keyboard)
+                .setVisible(WindowInsets.Type.navigationBars(), true)
+                .build()
+            view.dispatchApplyWindowInsets(bars)
+            (view.height - bottom).toFloat()
+        }
+        ui.waitForIdle()
+        return safeBottom
+    }
+
+    private fun aboveBar(label: String, bottom: Float) {
+        val button = ui.onNodeWithText(label).assertIsDisplayed().fetchSemanticsNode()
+        assertTrue("Button overlaps system area", button.boundsInWindow.bottom <= bottom)
     }
 
     @Test fun startLogResumeFinishAndReview() {
@@ -69,16 +95,16 @@ class GymFlowTest {
         tool("Key .")
         tool("Key 5")
         click("Done")
-        screenshot("create", true)
+        screenshot("create")
         click("Add exercise")
         waitFor("Chest press")
         tool("Chest press, set 2")
         tool("Key 9")
-        screenshot("reps", true)
+        screenshot("reps")
         click("Different weight")
         tool("Key 2")
         tool("Key 5")
-        screenshot("override", true)
+        screenshot("override")
         click("Next set")
         tool("Backspace")
         click("Save")
@@ -128,6 +154,12 @@ class GymFlowTest {
         for (name in listOf("Push-ups", "Crunches", "Shoulder press", "Side plank LR", "Back extension")) {
             tool("Add exercise")
             ui.onNode(hasSetTextAction()).performTextInput(name)
+            if (name == "Push-ups") {
+                aboveBar("Add exercise", simulateBars(keyboard = true))
+                screenshot("keyboard")
+            }
+            aboveBar("Add exercise", simulateBars())
+            screenshot("navigation")
             click("Bodyweight")
             click("Add exercise")
         }
@@ -169,7 +201,8 @@ class GymFlowTest {
         ui.onNodeWithText("Push-ups").assertDoesNotExist()
         tool("Crunches, set 1")
         tool("Key 6")
-        screenshot("narrowPad", true)
+        aboveBar("Save", simulateBars())
+        screenshot("narrowPad")
         click("Save")
         waitFor("6")
     }
