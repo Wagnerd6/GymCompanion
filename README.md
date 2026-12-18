@@ -1,0 +1,42 @@
+# Gym Log
+
+A single-routine workout log for Android 8.0 and up. The app runs offline, has no account, and requests no internet permission. Each machine has its own weight and optional step size, even if two machines have the same name.
+
+<p>
+  <img src="docs/home.png" width="30%" alt="Gym Log home screen">
+  <img src="docs/workout.png" width="30%" alt="Bodyweight and weighted rows with a set-specific weight">
+  <img src="docs/reps.png" width="30%" alt="Repetition keypad">
+</p>
+
+## First workout
+
+1. Open **New Gym Day**. The first list is empty.
+2. Tap **+** and enter a name. Select **Bodyweight** or enter the weight in kilograms. Leave **Weight step** empty for keypad entry, or set it to the machine's increment to enable the minus and plus buttons. A machine photo is optional.
+3. Tap the row to edit it or tap a set to jump straight to its keypad. The first edit starts at 12 / 12 / 12. A digit replaces the selected number. Backspace clears the selection, and a blank set stays unlogged. Use **Different weight** to override one set.
+4. Choose **Save** to log the row. The close icon discards unconfirmed edits. Saved changes persist on the device, so you can leave and return via **Continue Gym Day**.
+5. Hold and drag a row to reorder it. Leave a row empty to skip it, or use the crossed-out eye to hide it. Expand **Hidden** to restore it. The trash icon removes an exercise from the current and future routine.
+6. **Finish** records the day using the phone's date at the start of the workout. The next day keeps the order, restores skipped exercises and clears all reps. Each exercise starts at the weight of the last set with reps. If there was no such set, it keeps its main weight.
+
+**History** opens a dated list of workouts. Changes to a saved workout only affect that entry.
+
+## Installation and data
+
+Download the signed APK from the repository's [Releases](https://github.com/Wagnerd6/GymCompanion/releases) page while signed in. Open it on Android and allow installation from the browser or file manager if prompted.
+
+The gear on the main menu opens six dark themes and local backups. **Save backup** exports the routine, active session, history and referenced photos as an unencrypted ZIP. Keep it somewhere private. **Restore backup** replaces the entire log after confirmation.
+
+Android requires the same signing key for in-place updates. Before uninstalling, clearing storage, switching phones or installing a differently signed build, save a backup outside the app. You can restore it from Settings after installation.
+
+## Development
+
+Use Android Studio or JDK 17 with Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` or specify `sdk.dir` in an untracked `local.properties`.
+
+```sh
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The tests cover workout transitions, decimal entry, Room persistence, backup validation, and Compose interactions using Robolectric.
+
+`./gradlew assembleRelease` produces an unsigned APK. Sign it using Android Studio or `apksigner`. Keep the signing key and passwords out of Git.
+
+The app uses Kotlin, Jetpack Compose and Room. [DM Sans](app/src/main/assets/dm-sans-license.txt) is bundled under the SIL Open Font License.
