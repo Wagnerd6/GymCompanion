@@ -39,6 +39,7 @@ private fun Context.importPhoto(uri: Uri): String {
     open().use { BitmapFactory.decodeStream(it, null, options) }
     require(options.outWidth > 0 && options.outHeight > 0)
     options.inJustDecodeBounds = false
+    options.inSampleSize = 1 // Android defaults to zero. Start at full resolution before dividing.
     while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize > 1800) {
         options.inSampleSize *= 2
     }

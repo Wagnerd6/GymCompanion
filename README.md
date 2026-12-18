@@ -11,7 +11,7 @@ A single-routine workout log for Android 8.0 and up. The app runs offline, has n
 ## First workout
 
 1. Open **New Gym Day**. The first list is empty unless you have imported history.
-2. Tap **+** and enter a name. Select **Bodyweight** or enter the weight in kilograms. Leave **Weight step** empty for keypad entry, or set it to the machine's increment to enable the minus and plus buttons. A machine photo is optional.
+2. Tap **+** and enter a name. Select **Bodyweight** or enter the weight in kilograms. Leave **Weight step** empty for keypad entry, or set it to the machine's increment to enable the minus and plus buttons. To attach a machine photo, tap the camera icon and choose **Take photo** or **Choose from gallery**. Wait for the thumbnail before saving. Tap the thumbnail in your workout list to see the full photo.
 3. Tap the row to edit it or tap a set to jump straight to its keypad. The first edit starts at 12 / 12 / 12. A digit replaces the selected number. Backspace clears the selection, and a blank set stays unlogged. Use **Different weight** to override one set.
 4. Choose **Save** to log the row. The close icon discards unconfirmed edits. Saved changes persist on the device, so you can leave and return via **Continue Gym Day**.
 5. Hold and drag a row to reorder it. Leave a row empty to skip it, or use the crossed-out eye to hide it. Expand **Hidden** to restore it. The trash icon removes an exercise from the current and future routine.
@@ -23,9 +23,9 @@ To permanently delete a workout, open it in **History**, tap the trash icon, che
 
 ## Installation and data
 
-Sign in to GitHub on your phone and [download the signed APK](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/GymCompanion-1.0.2.apk). You can also use **Download raw file** on the [APK file page](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.2.apk). Open it on Android and allow installation from the browser or file manager if prompted.
+Sign in to GitHub on your phone and [download the signed APK](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/GymCompanion-1.0.3.apk). You can also use **Download raw file** on the [APK file page](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.3.apk). Open it on Android and allow installation from the browser or file manager if prompted.
 
-Install 1.0.2 directly over 1.0.0 or 1.0.1 to keep your data. Open the gear on the main menu for six dark themes and file transfer.
+Install 1.0.3 directly over any earlier version to keep your data. Open the gear on the main menu for six dark themes and file transfer.
 
 ### History files
 
