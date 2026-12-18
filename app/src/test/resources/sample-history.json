@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "days": [
+    {
+      "id": "93cee7bd-f483-42f3-af3d-e3ca849fa217",
+      "date": "2025-03-15",
+      "exercises": [
+        {
+          "id": "0270bcf6-cff0-4bfc-a0ae-1d3b5f27be15",
+          "name": "Leg press",
+          "weightKg": 70,
+          "stepKg": 5,
+          "reps": [12, 12, 10],
+          "setWeightsKg": [null, null, 65]
+        },
+        {
+          "id": "a26174f4-224f-465b-8a8c-5709fc2cc69f",
+          "name": "Single-arm row",
+          "weightKg": 15,
+          "stepKg": 2.5,
+          "alternatingSides": true,
+          "reps": [12, 11, 9],
+          "rightReps": [12, 10, 9]
+        },
+        {
+          "id": "70658f8a-1295-4754-b7bd-4afce2cd9b29",
+          "name": "Push-ups",
+          "weightKg": null,
+          "reps": [10, 8, null]
+        },
+        {
+          "id": "6032b482-a522-4eb1-aebc-b7f30d91ec22",
+          "name": "Calf raise",
+          "weightKg": 40,
+          "reps": [],
+          "skipped": true
+        }
+      ]
+    }
+  ]
+}

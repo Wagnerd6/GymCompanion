@@ -1,13 +1,23 @@
+# Gradle and Kotlin
 .gradle/
 .kotlin/
-.idea/
 **/build/
+**/.cxx/
+**/.externalNativeBuild/
+
+# Local IDE and Android SDK configuration
+.idea/
 *.iml
 local.properties
-*.keystore
-*.jks
-*.apk
 .DS_Store
 
+# Signing material and build outputs
+*.keystore
+*.jks
 *.p12
 *.pass
+keystore.properties
+signing.properties
+*.apk
+*.aab
+*.apks

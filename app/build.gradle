@@ -7,10 +7,11 @@ plugins {
 }
 
 android {
-    namespace 'dev.gym.log'
+    namespace 'dev.gym.companion'
     compileSdk 35
     buildToolsVersion '35.0.0'
     defaultConfig {
+        // Keep the installed app identity stable across upgrades.
         applicationId 'dev.wagnerd6.fitnesstracker'
         minSdk 26
         targetSdk 35
@@ -26,7 +27,16 @@ android {
         compose true
         buildConfig true
     }
-    testOptions.unitTests.includeAndroidResources = true
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = "1800m"
+            def screenshots = providers.gradleProperty("screenshotDir").orNull
+            if (screenshots) {
+                systemProperty "gymcompanion.screenshots", rootProject.file(screenshots).absolutePath
+            }
+        }
+    }
 }
 
 ksp {
