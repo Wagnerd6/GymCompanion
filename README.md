@@ -21,7 +21,7 @@ A single-routine workout log for Android 8.0 and up. The app runs offline, has n
 
 ## Installation and data
 
-Download the signed APK from the repository's [Releases](https://github.com/Wagnerd6/GymCompanion/releases) page while signed in. Open it on Android and allow installation from the browser or file manager if prompted.
+Sign in to GitHub on your phone and [download the signed APK](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/Gym-Log-1.0.0.apk). You can also use **Download raw file** on the [APK file page](https://github.com/Wagnerd6/GymCompanion/blob/apk/Gym-Log-1.0.0.apk). Open it on Android and allow installation from the browser or file manager if prompted.
 
 The gear on the main menu opens six dark themes and local backups. **Save backup** exports the routine, active session, history and referenced photos as an unencrypted ZIP. Keep it somewhere private. **Restore backup** replaces the entire log after confirmation.
 
