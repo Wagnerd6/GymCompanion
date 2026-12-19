@@ -1,0 +1,4 @@
+<resources>
+    <!-- Shared by the Compose Shiba and all launcher variants. -->
+    <string name="headband_path" translatable="false">M7,34 Q48,19 89,33 L88,41 Q49,27 8,42Z</string>
+</resources>

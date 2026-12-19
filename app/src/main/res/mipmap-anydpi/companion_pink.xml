@@ -1,0 +1,16 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/icon_background" />
+    <foreground>
+        <inset android:inset="18%">
+            <layer-list>
+                <item android:drawable="@drawable/companion" />
+                <item>
+                    <vector android:width="96dp" android:height="96dp"
+                        android:viewportWidth="100" android:viewportHeight="100">
+                        <path android:fillColor="@color/accent_pink" android:pathData="@string/headband_path" />
+                    </vector>
+                </item>
+            </layer-list>
+        </inset>
+    </foreground>
+</adaptive-icon>

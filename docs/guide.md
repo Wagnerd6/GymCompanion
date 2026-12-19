@@ -1,14 +1,16 @@
-# Using GymCompanion 1.0.4
+# Using GymCompanion 1.0.5
 
-[Project overview](../README.md) · [Android installer](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.4.apk) · [Sample workout](../app/src/test/resources/sample-history.json)
+[Project overview](../README.md) · [Android installer](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.5.apk) · [Sample workout](../app/src/test/resources/sample-history.json)
 
 ## Install or update
 
 Use Android 8.0 or later. Open the installer page in a browser with access to the repository, choose **Download raw file** and open the APK. Android may ask you to allow installation from that browser or file manager.
 
-If GymCompanion is already installed, choose **Update**. The signed 1.0.4 build can update earlier signed versions in place. Before uninstalling, clearing storage or changing phones, save a ZIP backup outside the app. A local debug build uses a different signing key.
+If GymCompanion is already installed, choose **Update**. The signed 1.0.5 build can update earlier signed versions in place. Before uninstalling, clearing storage or changing phones, save a ZIP backup outside the app. A local debug build uses a different signing key.
 
-Open the gear on the home screen for **Settings**. Choose Lime, Sky blue, Lavender, Tangerine, Rose or Mint. The app uses a dark background with your selected accent. **Current version** appears at the bottom.
+Open the gear on the home screen for **Settings**. Choose Lime, Sky blue, Lavender, Tangerine, Rose or Mint. The Shiba’s headband matches the selected accent. The launcher icon switches when you leave the app. Some launchers cache icons briefly or move the shortcut back to the app drawer. **Current version** appears at the bottom.
+
+<img src="screenshots/headbands.png" width="520" alt="Shiba headbands in Lime, Sky blue, Lavender, Tangerine, Rose and Mint">
 
 ## Log a workout
 
@@ -46,4 +48,4 @@ Deleting the latest workout makes the next new day use the newest remaining work
 | **Save backup** | Writes a ZIP containing the history, next routine, open day and referenced photos. |
 | **Restore backup** | Replaces the workout data after confirmation. The selected color theme stays on this device. |
 
-Version 1.0.4 reads history formats 1 and 2 and exports format 2. History files omit photos and unfinished workouts. Both file formats are unencrypted. Store them somewhere private.
+Version 1.0.5 reads history formats 1 and 2 and exports format 2. History files omit photos and unfinished workouts. Both file formats are unencrypted. Store them somewhere private.

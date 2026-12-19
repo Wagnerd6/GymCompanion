@@ -1,17 +1,79 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:label="GymCompanion"
-        android:icon="@mipmap/companion"
+        android:icon="@mipmap/companion_lime"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/local_data"
         android:theme="@android:style/Theme.Material.NoActionBar">
-        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <!-- One launcher entry is enabled at a time. -->
+        <activity-alias
+            android:name="${applicationId}.launcher.LIME"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/companion_lime"
+            android:targetActivity=".MainActivity">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name="${applicationId}.launcher.BLUE"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/companion_blue"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="${applicationId}.launcher.VIOLET"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/companion_violet"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="${applicationId}.launcher.ORANGE"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/companion_orange"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="${applicationId}.launcher.PINK"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/companion_pink"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="${applicationId}.launcher.MINT"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/companion_mint"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

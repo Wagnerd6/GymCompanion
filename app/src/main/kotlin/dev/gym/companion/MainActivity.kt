@@ -20,16 +20,25 @@ import dev.gym.companion.ui.Theme
 class MainActivity : ComponentActivity() {
     private val vm: GymViewModel by viewModels()
 
+    private val prefs by lazy { getSharedPreferences("appearance", MODE_PRIVATE) }
+
+    private fun savedTheme(): Theme {
+        val name = prefs.getString("theme", null)
+        return Theme.entries.find { it.name == name } ?: Theme.LIME
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) syncLauncherIcon(savedTheme())
+    }
+
     @OptIn(ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val dark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(dark, dark)
-        val prefs = getSharedPreferences("appearance", MODE_PRIVATE)
         setContent {
-            var theme by remember {
-                mutableStateOf(Theme.entries.find { it.name == prefs.getString("theme", null) } ?: Theme.LIME)
-            }
+            var theme by remember { mutableStateOf(savedTheme()) }
             GymTheme(theme) {
                 Box(Modifier.fillMaxSize().background(Ink)
                     .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.navigationBarsIgnoringVisibility)),

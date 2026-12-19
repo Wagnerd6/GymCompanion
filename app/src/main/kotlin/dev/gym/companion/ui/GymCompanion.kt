@@ -66,6 +66,14 @@ internal fun GymCompanion(vm: GymViewModel, book: Logbook, theme: Theme, changeT
 }
 
 @Composable
+internal fun Shiba(modifier: Modifier) {
+    Box(modifier) {
+        Image(painterResource(R.drawable.companion), null, Modifier.fillMaxSize())
+        Icon(painterResource(R.drawable.headband), null, Modifier.fillMaxSize(), tint = accent)
+    }
+}
+
+@Composable
 fun Home(active: GymDay?, start: () -> Unit, history: () -> Unit, settings: () -> Unit) {
     val date = active?.date ?: LocalDate.now().toString()
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -82,7 +90,7 @@ fun Home(active: GymDay?, start: () -> Unit, history: () -> Unit, settings: () -
             Column(Modifier.widthIn(max = 410.dp).heightIn(min = (available - 136.dp).coerceAtLeast(0.dp))
                 .padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                Image(painterResource(R.drawable.companion), null, Modifier.size(82.dp))
+                Shiba(Modifier.size(82.dp))
                 Spacer(Modifier.height(8.dp))
                 Text(buildAnnotatedString {
                     append("Gym")

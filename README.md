@@ -6,7 +6,7 @@ GymCompanion carries the weights forward and leaves the sets blank. Tap any set 
 
 **Kotlin · Jetpack Compose · Room · Android 8.0+**
 
-[Download v1.0.4](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/GymCompanion-1.0.4.apk) · [User guide](docs/guide.md) · [Build and test](#build-and-test)
+[Download v1.0.5](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/GymCompanion-1.0.5.apk) · [User guide](docs/guide.md) · [Build and test](#build-and-test)
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="31%" alt="GymCompanion home screen with New Gym Day and History">
@@ -16,7 +16,7 @@ GymCompanion carries the weights forward and leaves the sets blank. Tap any set 
 
 ## Try the sample workout
 
-1. Install the [signed APK](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.4.apk) or run the app from Android Studio.
+1. Install the [signed APK](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.5.apk) or run the app from Android Studio.
 2. Save the [sample JSON](app/src/test/resources/sample-history.json) using **Download raw file**. In the app, choose **Settings → Import history** and confirm.
 3. Open **History → March 15, 2025**. The leg press starts at 70 kg and drops to 65 kg for the last set. The single-arm row has separate left and right reps.
 4. On a fresh install, choose **New Gym Day**. The leg press now starts at 65 kg and the skipped calf raise returns. All four exercises have blank reps.

@@ -1,3 +1,9 @@
 <resources>
     <color name="icon_background">#232B38</color>
+    <color name="accent_lime">#C1FA66</color>
+    <color name="accent_blue">#73BCFF</color>
+    <color name="accent_violet">#BB9AFF</color>
+    <color name="accent_orange">#FFA56C</color>
+    <color name="accent_pink">#FF90B1</color>
+    <color name="accent_mint">#5BE6BD</color>
 </resources>

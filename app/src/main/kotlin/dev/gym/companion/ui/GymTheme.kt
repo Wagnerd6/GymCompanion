@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -36,13 +37,15 @@ val Muted = Color(0xFFA0A8B3)
 val Danger = Color(0xFFFF8985)
 val accent: Color @Composable get() = MaterialTheme.colorScheme.primary
 
-enum class Theme(val label: String, val tint: Color) {
-    LIME("Lime", Color(0xFFC1FA66)),
-    BLUE("Sky blue", Color(0xFF73BCFF)),
-    VIOLET("Lavender", Color(0xFFBB9AFF)),
-    ORANGE("Tangerine", Color(0xFFFFA56C)),
-    PINK("Rose", Color(0xFFFF90B1)),
-    MINT("Mint", Color(0xFF5BE6BD)),
+enum class Theme(val label: String, private val colorId: Int) {
+    LIME("Lime", R.color.accent_lime),
+    BLUE("Sky blue", R.color.accent_blue),
+    VIOLET("Lavender", R.color.accent_violet),
+    ORANGE("Tangerine", R.color.accent_orange),
+    PINK("Rose", R.color.accent_pink),
+    MINT("Mint", R.color.accent_mint);
+
+    val tint: Color @Composable get() = colorResource(colorId)
 }
 
 val Sans = FontFamily(
