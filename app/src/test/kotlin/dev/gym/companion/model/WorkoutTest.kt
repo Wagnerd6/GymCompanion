@@ -48,6 +48,14 @@ class WorkoutTest {
         assertEquals(latest.exercises, corrected.deletePastDay(first.id).routine)
     }
 
+    @Test fun emptyDaysKeepTheRoutine() {
+        val finished = Logbook(active = GymDay(), routine = listOf(butterfly)).finish()
+        assertEquals(listOf(butterfly), finished.routine)
+        val latest = GymDay(listOf(Exercise("Press", 45000)))
+        val log = Logbook(history = listOf(latest, GymDay(), GymDay(listOf(butterfly))))
+        assertEquals(listOf(butterfly), log.deletePastDay(latest.id).routine)
+    }
+
     @Test fun skipDeleteAndHistoryEditsAreIsolated() {
         val sit = Exercise("Push-ups", hidden = true)
         val day = GymDay(listOf(row, sit)).move(sit.id, row.id)

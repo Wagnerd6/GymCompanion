@@ -109,16 +109,17 @@ data class Logbook(
         if (index < 0) return this
         val remaining = history.toMutableList().apply { removeAt(index) }
         // History is newest first, including when two workouts share a date.
-        val next = if (index == 0) remaining.firstOrNull()?.exercises.orEmpty().map { it.forNextDay() }
-            else routine
+        val latest = remaining.firstOrNull { it.exercises.isNotEmpty() }?.exercises.orEmpty()
+        val next = if (index == 0) latest.map { it.forNextDay() } else routine
         return copy(history = remaining, routine = next)
     }
 
     // Freeze the next routine separately so corrections never rewrite its defaults.
+    // A day without exercises says nothing about the routine, so it keeps the previous one.
     fun finish(): Logbook {
         val day = requireNotNull(active)
         return Logbook(
-            routine = day.exercises.map { it.forNextDay() },
+            routine = if (day.exercises.isEmpty()) routine else day.exercises.map { it.forNextDay() },
             history = listOf(day) + history,
         )
     }

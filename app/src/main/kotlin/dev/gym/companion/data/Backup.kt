@@ -1,6 +1,7 @@
 package dev.gym.companion.data
 
 import android.graphics.BitmapFactory
+import dev.gym.companion.model.Exercise
 import dev.gym.companion.model.Logbook
 import dev.gym.companion.model.logJson
 import java.io.*
@@ -18,19 +19,39 @@ private const val MAX_PHOTO = 6 * 1024 * 1024
 fun Logbook.photoNames(): Set<String> =
     (history.flatMap { it.exercises } + active?.exercises.orEmpty() + routine).mapNotNull { it.photo }.toSet()
 
-fun Logbook.exportTo(output: OutputStream, photos: File) {
+private fun Logbook.withoutPhotos(names: Set<String>): Logbook {
+    fun List<Exercise>.strip() = map { if (it.photo in names) it.copy(photo = null) else it }
+    return Logbook(active?.let { it.copy(exercises = it.exercises.strip()) }, routine.strip(),
+        history.map { it.copy(exercises = it.exercises.strip()) })
+}
+
+// A lost photo must not block the backup of the workouts. Returns how many photos were left out.
+fun Logbook.exportTo(output: OutputStream, photos: File): Int {
+    val missing = photoNames().filterNot { File(photos, it).isFile }.toSet()
+    val log = if (missing.isEmpty()) this else withoutPhotos(missing)
     ZipOutputStream(output.buffered()).use { zip ->
         zip.putNextEntry(ZipEntry(BACKUP_ENTRY))
-        val data = logJson.encodeToString(this).toByteArray()
+        val data = logJson.encodeToString(log).toByteArray()
         require(data.size <= MAX_LOG)
         zip.write(data)
-        for (photo in photoNames()) {
+        for (photo in log.photoNames()) {
             zip.putNextEntry(ZipEntry(photo))
             val file = File(photos, photo)
             require(file.length() <= MAX_PHOTO)
             file.inputStream().use { it.copyTo(zip) }
         }
     }
+    return missing.size
+}
+
+private val photoFile = Regex("[0-9a-f-]{36}[.]jpg")
+
+// An editor restored after a restart can still hold an unsaved photo, so spare recent files.
+fun Logbook.deleteUnusedPhotos(photos: File, before: Long) {
+    val used = photoNames()
+    photos.listFiles().orEmpty()
+        .filter { it.name.matches(photoFile) && it.name !in used && it.lastModified() < before }
+        .forEach { it.delete() }
 }
 
 internal fun InputStream.readLimited(limit: Int): ByteArray {

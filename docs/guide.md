@@ -44,8 +44,8 @@ Deleting the latest workout makes the next new day use the newest remaining work
 | Settings action | What happens |
 | --- | --- |
 | **Export history** | Writes finished days to a JSON file with exercise IDs, names, weights, increments, reps, sides and skipped rows. |
-| **Import history** | Adds new days by ID and keeps local copies of existing days. If the newest day comes from the file, it supplies the next routine and populates an empty open session. A session with exercises stays intact. |
-| **Save backup** | Writes a ZIP containing the history, next routine, open day and referenced photos. |
+| **Import history** | Adds new days by ID and keeps local copies of existing days. Machines you already have keep their photos. If the newest day comes from the file, it supplies the next routine and populates an empty open session. A session with exercises stays intact. |
+| **Save backup** | Writes a ZIP containing the history, next routine, open day and referenced photos. Photos missing from the phone are left out. |
 | **Restore backup** | Replaces the workout data after confirmation. The selected color theme stays on this device. |
 
 Version 1.0.5 reads history formats 1 and 2 and exports format 2. History files omit photos and unfinished workouts. Both file formats are unencrypted. Store them somewhere private.

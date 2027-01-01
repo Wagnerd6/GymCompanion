@@ -51,6 +51,19 @@ class HistoryFileTest {
         assertEquals(listOf(last, prior), result.history)
     }
 
+    @Test fun importKeepsLocalPhotosAndRoutine() {
+        val (row, curl) = List(2) { Exercise("Machine $it", 20000, photo = "${java.util.UUID.randomUUID()}.jpg") }
+        // The photo of the second machine was removed after the earlier day.
+        val local = Logbook(routine = listOf(row, curl.copy(photo = null)),
+            history = listOf(GymDay(listOf(row, curl), "2026-12-01")))
+        val result = local.withHistory(Logbook(history = listOf(GymDay(listOf(row, curl), "2026-12-30"))).file())
+        assertEquals(listOf(row.photo, null), result.routine.map { it.photo })
+        assertEquals(listOf(row.photo, null), result.history.first().exercises.map { it.photo })
+        assertEquals(result.routine, result.deletePastDay(result.history.last().id).routine)
+        val empty = local.withHistory(Logbook(history = listOf(GymDay(date = "2026-12-30"))).file())
+        assertEquals(local.routine, empty.routine)
+    }
+
     @Test fun rejectsUnsupportedOrInvalidFiles() {
         val file = Logbook(history = listOf(last)).file().reader().readText()
         for (invalid in listOf("{}", file.replace("37.5", "-37.5"), file.replace("2026-12-12", "bad date"))) {

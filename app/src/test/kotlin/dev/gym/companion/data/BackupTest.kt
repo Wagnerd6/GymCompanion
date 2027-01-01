@@ -43,6 +43,33 @@ class BackupTest {
         assertEquals(1, target.listFiles()!!.size)
     }
 
+    @Test fun missingPhotosDoNotBlockTheBackup() {
+        val image = folder.newFile("${UUID.randomUUID()}.jpg")
+        image.outputStream().use {
+            Bitmap.createBitmap(20, 10, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 85, it)
+        }
+        val kept = Exercise("Press", 37500, photo = image.name)
+        val lost = Exercise("Row", 20000, photo = "${UUID.randomUUID()}.jpg")
+        val log = Logbook(active = GymDay(listOf(kept, lost))).finish().start()
+        val out = ByteArrayOutputStream()
+        assertEquals(1, log.exportTo(out, folder.root))
+        val restored = readBackup(ByteArrayInputStream(out.toByteArray()), folder.newFolder())
+        for (rows in listOf(restored.routine, restored.active!!.exercises, restored.history.single().exercises)) {
+            assertEquals(listOf(kept, lost.copy(photo = null)), rows)
+        }
+    }
+
+    @Test fun cleanupDeletesOnlyOldUnusedPhotos() {
+        fun photo(modified: Long) = folder.newFile("${UUID.randomUUID()}.jpg").apply { setLastModified(modified) }
+        val used = photo(1_000)
+        val unused = photo(1_000)
+        val draft = photo(9_000)
+        val other = folder.newFile("other.txt").apply { setLastModified(1_000) }
+        Logbook(routine = listOf(Exercise("Press", photo = used.name))).deleteUnusedPhotos(folder.root, 5_000)
+        assertEquals(setOf(used, draft, other), folder.root.listFiles()!!.toSet())
+        assertFalse(unused.exists())
+    }
+
     @Test fun restorePreRenameBackup() {
         val out = ByteArrayOutputStream()
         ZipOutputStream(out).use { zip ->

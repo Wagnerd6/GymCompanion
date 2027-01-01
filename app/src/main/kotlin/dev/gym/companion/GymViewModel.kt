@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import dev.gym.companion.data.GymDatabase
+import dev.gym.companion.data.deleteUnusedPhotos
 import dev.gym.companion.data.exportTo
 import dev.gym.companion.data.photoNames
 import dev.gym.companion.data.readBackup
@@ -35,7 +36,12 @@ class GymViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun load() = run("Could not read your workouts. Your data has not been overwritten.") {
-        book = withContext(Dispatchers.IO) { database.log().read() }
+        book = withContext(Dispatchers.IO) {
+            database.log().read().also {
+                val yesterday = System.currentTimeMillis() - 24 * 60 * 60 * 1000
+                it.deleteUnusedPhotos(getApplication<Application>().filesDir, yesterday)
+            }
+        }
     }
 
     fun commit(next: Logbook, saved: () -> Unit = {}) {
@@ -44,10 +50,8 @@ class GymViewModel(app: Application) : AndroidViewModel(app) {
             withContext(Dispatchers.IO) {
                 database.log().save(old, next)
                 // A machine photo can still be in the routine, an open day or another past day.
-                if (next.history.size < old.history.size) {
-                    val app = getApplication<Application>()
-                    (old.photoNames() - next.photoNames()).forEach { app.deleteFile(it) }
-                }
+                val app = getApplication<Application>()
+                (old.photoNames() - next.photoNames()).forEach { app.deleteFile(it) }
             }
             book = next
             saved()
@@ -77,15 +81,15 @@ class GymViewModel(app: Application) : AndroidViewModel(app) {
         done(next.history.size - before.history.size)
     }
 
-    fun export(file: Uri, done: () -> Unit) = run("Could not save the backup. Check your storage.") {
+    fun export(file: Uri, done: (Int) -> Unit) = run("Could not save the backup. Check your storage.") {
         val app = getApplication<Application>()
         val snapshot = requireNotNull(book)
-        withContext(Dispatchers.IO) {
+        val missing = withContext(Dispatchers.IO) {
             requireNotNull(app.contentResolver.openOutputStream(file, "wt")).use {
                 snapshot.exportTo(it, app.filesDir)
             }
         }
-        done()
+        done(missing)
     }
 
     fun restore(file: Uri, done: () -> Unit) = run("Could not restore this backup. Your workouts are unchanged.") {

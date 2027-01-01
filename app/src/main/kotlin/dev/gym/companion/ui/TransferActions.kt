@@ -20,7 +20,9 @@ fun BackupActions(vm: GymViewModel) {
     var pending by remember { mutableStateOf<Uri?>(null) }
     fun notify(message: String) = Toast.makeText(ctx, message, Toast.LENGTH_SHORT).show()
     val export = rememberLauncherForActivityResult(CreateDocument("application/zip")) { file ->
-        if (file != null) vm.export(file) { notify("Backup saved") }
+        if (file != null) vm.export(file) { missing ->
+            notify(if (missing == 0) "Backup saved" else "Backup saved without ${countLabel(missing, "missing photo")}")
+        }
     }
     val import = rememberLauncherForActivityResult(OpenDocument()) { pending = it }
     Row {

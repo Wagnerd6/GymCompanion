@@ -2,15 +2,6 @@
 
 Open work for GymCompanion. Background is in [CLAUDE.md](CLAUDE.md).
 
-## Bugs
-
-Each was reproduced against 1.0.5. Add a regression test with the fix.
-
-- [ ] **A missing photo file blocks the whole ZIP backup.** `exportTo` in `data/Backup.kt` throws on the first missing file. `readBackup` also rejects archives with missing photos, so handle both sides.
-- [ ] **Finishing a day with no exercises erases the routine.** `Logbook.finish` in `model/Workout.kt`.
-- [ ] **Importing a newer history day drops photos from the next routine**, even for matching exercise IDs. `withHistory` in `data/HistoryFile.kt`.
-- [ ] **Unused photos stay on the phone.** `GymViewModel.commit` only cleans up when a past day is deleted, not when a photo or exercise is removed.
-
 ## Planned features
 
 Requested by the owner. They replace some product decisions in [CLAUDE.md](CLAUDE.md), so update that file when building them. Settle the open questions first.

@@ -79,10 +79,15 @@ fun Logbook.withHistory(input: InputStream): Logbook {
         entry
     }
     require(incoming.distinctBy { it.id }.size == incoming.size)
-    val fresh = incoming.filterNot { it.id in existing }
+    // History files omit photos. Reuse the latest local photo of each machine, or none if it was removed.
+    val photos = (history.asReversed().flatMap { it.exercises } + routine + active?.exercises.orEmpty())
+        .associate { it.id to it.photo }
+    val fresh = incoming.filterNot { it.id in existing }.map { day ->
+        day.copy(exercises = day.exercises.map { it.copy(photo = photos[it.id]) })
+    }
     if (fresh.isEmpty()) return this
     val combined = (history + fresh).sortedByDescending { LocalDate.parse(it.date) }
-    if (combined.first().id in existing) return copy(history = combined)
+    if (combined.first().id in existing || combined.first().exercises.isEmpty()) return copy(history = combined)
     val next = combined.first().exercises.map { it.forNextDay() }
     // A user who already tapped New Gym Day can still start immediately after importing.
     val draft = if (active != null && active.exercises.isEmpty()) active.copy(exercises = next) else active
