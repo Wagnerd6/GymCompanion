@@ -15,6 +15,7 @@ Read only what the task needs:
 ./gradlew :app:testDebugUnitTest --tests '*WorkoutTest'                     # one class
 ```
 
+- GitHub Actions runs the full check on every push except to `apk` ([check.yml](.github/workflows/check.yml)). Releases are still built and signed by hand.
 - Needs `ANDROID_HOME` with Platform 35 and Build Tools 35.0.0. JDK 17 is the documented version; 21 also works.
 - Baseline at 1.0.5: 28 tests pass, lint has 0 errors and 7 warnings (6 dependency updates, 1 monochrome icon).
 - Cloud sessions must be allowed to reach `dl.google.com` for the SDK. If Maven Central answers 429, use its Google mirror through a Gradle init script outside the repo.

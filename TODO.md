@@ -30,4 +30,3 @@ Requested by the owner. They replace some product decisions in [CLAUDE.md](CLAUD
 ## Project
 
 - [ ] Check camera, gallery, three-button navigation and launcher icon switching on a real phone.
-- [ ] Run build, tests and lint in GitHub Actions.
