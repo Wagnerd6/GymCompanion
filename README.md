@@ -1,22 +1,24 @@
 # GymCompanion
 
+[![Check](https://github.com/Wagnerd6/GymCompanion/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Wagnerd6/GymCompanion/actions/workflows/check.yml)
+
 An offline Android app for people who repeat one strength routine. It grew out of a simple problem with keeping workouts in a notes app. Every week meant copying the exercise list, looking up the last weight on each machine and clearing the old reps.
 
 GymCompanion carries the weights forward and leaves the sets blank. Tap any set to log reps, adjust a single weight or record each side separately. No account or internet permission is required.
 
 **Kotlin · Jetpack Compose · Room · Android 8.0+**
 
-[Download v1.0.5](https://github.com/Wagnerd6/GymCompanion/raw/refs/heads/apk/GymCompanion-1.0.5.apk) · [User guide](docs/guide.md) · [Build and test](#build-and-test)
+[Download the latest release](https://github.com/Wagnerd6/GymCompanion/releases/latest) · [User guide](docs/guide.md) · [Changelog](CHANGELOG.md) · [Build and test](#build-and-test)
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="31%" alt="GymCompanion home screen with New Gym Day and History">
+  <img src="docs/screenshots/demo.gif" width="31%" alt="Adding an exercise, logging reps with a lighter set, and finding the finished workout in History">
   <img src="docs/screenshots/sample-history.png" width="31%" alt="Saved workout with a lighter last set, left and right reps, and a skipped exercise">
   <img src="docs/screenshots/sample-keypad.png" width="31%" alt="Number pad for editing the right side of the second set">
 </p>
 
 ## Try the sample workout
 
-1. Install the [signed APK](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.5.apk) or run the app from Android Studio.
+1. Install the signed APK from the [latest release](https://github.com/Wagnerd6/GymCompanion/releases/latest) or run the app from Android Studio.
 2. Save the [sample JSON](app/src/test/resources/sample-history.json) using **Download raw file**. In the app, choose **Settings → Import history** and confirm.
 3. Open **History → March 15, 2025**. The leg press starts at 70 kg and drops to 65 kg for the last set. The single-arm row has separate left and right reps.
 4. On a fresh install, choose **New Gym Day**. The leg press now starts at 65 kg and the skipped calf raise returns. All four exercises have blank reps.
@@ -46,4 +48,14 @@ On Windows use `gradlew.bat`. The debug APK is written to `app/build/outputs/apk
 
 See [development notes](docs/development.md) for the source layout, screenshot generation, release signing and compatibility details.
 
-[DM Sans](app/src/main/assets/dm-sans-license.txt) is bundled under the SIL Open Font License.
+## About this project
+
+Created by [Dennis Wagner](https://github.com/Wagnerd6) to replace the notes app I used at the gym.
+
+- **My role:** I came up with the product, set the requirements, designed the screens and workout rules, and decide what gets fixed or built next. Using the app on my own phone drives those decisions.
+- **AI-assisted development:** I directed OpenAI Codex and Claude Code, which wrote the code and tests. Automated checks build, test and lint every push.
+- **Documented decisions:** [CLAUDE.md](CLAUDE.md) records the product decisions and technical pitfalls that guide the AI assistants. [TODO.md](TODO.md) lists planned features and open questions.
+
+## License
+
+[MIT](LICENSE). [DM Sans](app/src/main/assets/dm-sans-license.txt) is bundled under the SIL Open Font License.

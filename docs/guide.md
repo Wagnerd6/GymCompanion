@@ -1,12 +1,12 @@
-# Using GymCompanion 1.0.5
+# Using GymCompanion
 
-[Project overview](../README.md) · [Android installer](https://github.com/Wagnerd6/GymCompanion/blob/apk/GymCompanion-1.0.5.apk) · [Sample workout](../app/src/test/resources/sample-history.json)
+[Project overview](../README.md) · [Android installer](https://github.com/Wagnerd6/GymCompanion/releases/latest) · [Sample workout](../app/src/test/resources/sample-history.json)
 
 ## Install or update
 
-Use Android 8.0 or later. Open the installer page in a browser with access to the repository, choose **Download raw file** and open the APK. Android may ask you to allow installation from that browser or file manager.
+Use Android 8.0 or later. Download the APK from the [latest release](https://github.com/Wagnerd6/GymCompanion/releases/latest) and open it. Android may ask you to allow installation from that browser or file manager.
 
-If GymCompanion is already installed, choose **Update**. The signed 1.0.5 build can update earlier signed versions in place. Before uninstalling, clearing storage or changing phones, save a ZIP backup outside the app. A local debug build uses a different signing key.
+If GymCompanion is already installed, choose **Update**. Signed releases can update earlier signed versions in place. Before uninstalling, clearing storage or changing phones, save a ZIP backup outside the app. A local debug build uses a different signing key.
 
 Open the gear on the home screen for **Settings**. Choose Lime, Sky blue, Lavender, Tangerine, Rose or Mint. The Shiba’s headband matches the selected accent. The launcher icon switches when you leave the app. Some launchers cache icons briefly or move the shortcut back to the app drawer. **Current version** appears at the bottom.
 
@@ -20,7 +20,7 @@ Open the gear on the home screen for **Settings**. Choose Lime, Sky blue, Lavend
 4. Tap a set to open the keypad directly, or tap the exercise name to edit its details. Untouched sets start at 12 / 12 / 12 in the editor. The first digit replaces the selected number. Use backspace to leave a set blank or **Different weight** to override a single set.
 5. Tap **Save** to log the row. Closing the editor discards unconfirmed changes. Saved rows remain available through **Continue Gym Day**.
 6. Hold and drag an exercise to change the order. Leave an exercise blank to skip it, or use the crossed-out eye to hide it. Expand **Hidden** to restore it. Deleting an exercise in the current workout removes it from future workouts when you finish the day.
-7. Tap **Finish** and confirm. The next workout keeps the order, restores hidden exercises and clears the reps. Each exercise uses the weight of the last set with recorded reps. Skipped exercises retain their main weight.
+7. Tap **Finish** and confirm. The next workout keeps the order, restores hidden exercises and clears the reps. Each exercise uses the weight of the last set with recorded reps. Skipped exercises retain their main weight. Finishing a day without any exercises keeps the previous list.
 
 ## Train both sides
 
@@ -48,4 +48,4 @@ Deleting the latest workout makes the next new day use the newest remaining work
 | **Save backup** | Writes a ZIP containing the history, next routine, open day and referenced photos. Photos missing from the phone are left out. |
 | **Restore backup** | Replaces the workout data after confirmation. The selected color theme stays on this device. |
 
-Version 1.0.5 reads history formats 1 and 2 and exports format 2. History files omit photos and unfinished workouts. Both file formats are unencrypted. Store them somewhere private.
+GymCompanion reads history formats 1 and 2 and exports format 2. History files omit photos and unfinished workouts. Both file formats are unencrypted. Store them somewhere private.

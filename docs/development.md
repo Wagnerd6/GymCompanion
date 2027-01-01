@@ -55,4 +55,4 @@ Review the PNG files under the repository's `build/screenshots/` directory. Copy
 
 `./gradlew :app:assembleRelease` produces `app/build/outputs/apk/release/app-release-unsigned.apk`. Sign release builds outside Git. An in-place update requires the same application ID and signing key. Keep the key and its credentials private.
 
-The [installer branch](https://github.com/Wagnerd6/GymCompanion/tree/apk) contains the signed releases and checksums. Its README links to the source revision used for the published APK.
+Signed APKs and their SHA-256 checksums are attached to [GitHub Releases](https://github.com/Wagnerd6/GymCompanion/releases). Describe each release in [CHANGELOG.md](../CHANGELOG.md).

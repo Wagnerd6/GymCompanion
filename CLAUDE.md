@@ -7,6 +7,7 @@ Read only what the task needs:
 - [docs/guide.md](docs/guide.md): exact user-facing behavior
 - [docs/development.md](docs/development.md): source layout, persistence, file formats, screenshots, release builds
 - [TODO.md](TODO.md): open work and known bugs. Update it when you finish or find something.
+- [CHANGELOG.md](CHANGELOG.md): released and unreleased changes
 
 ## Commands
 
@@ -15,7 +16,7 @@ Read only what the task needs:
 ./gradlew :app:testDebugUnitTest --tests '*WorkoutTest'                     # one class
 ```
 
-- GitHub Actions runs the full check on every push except to `apk` ([check.yml](.github/workflows/check.yml)). Releases are still built and signed by hand.
+- GitHub Actions runs the full check on every push ([check.yml](.github/workflows/check.yml)). Releases are still built and signed by hand.
 - Needs `ANDROID_HOME` with Platform 35 and Build Tools 35.0.0. JDK 17 is the documented version; 21 also works.
 - Baseline: 33 tests pass, lint has 0 errors and 7 warnings (6 dependency updates, 1 monochrome icon).
 - Cloud sessions must be allowed to reach `dl.google.com` for the SDK. If Maven Central answers 429, use its Google mirror through a Gradle init script outside the repo.
@@ -83,5 +84,5 @@ The owner chose these. Don't "fix" them without asking.
 - Use `major.minor.patch`, continuing from `versionName` in `app/build.gradle`.
 - Never change the version unless the owner asks for a release. Then suggest patch (fixes), minor (new features) or major (breaking changes or big redesign) and wait for their OK.
 - Increase `versionCode` for every new APK.
-- Signed APKs, `SHA256SUMS` and a README live on the `apk` branch, not `main`. A release updates all three there, plus the version and download links in `README.md` and `docs/guide.md`.
+- Signed APKs go to GitHub Releases under the tag `v<version>`, with their SHA-256 checksum. Move the Unreleased notes in [CHANGELOG.md](CHANGELOG.md) under the new version. The docs link to the latest release, so they need no version edits.
 - Sign with the same key as earlier releases, or the app can't update in place. The key is not in the repo; ask the owner. Never commit it.
