@@ -8,11 +8,11 @@ The app is a single Android module. Production and test sources share the `dev.g
 
 | Location | Responsibility |
 | --- | --- |
-| [MainActivity.kt](../app/src/main/kotlin/dev/gym/companion/MainActivity.kt) | Hosts Compose, applies the saved theme and reserves space for the keyboard and system bars. |
+| [MainActivity.kt](../app/src/main/kotlin/dev/gym/companion/MainActivity.kt) | Hosts Compose, remembers the theme and switches the launcher icon. |
 | [GymViewModel.kt](../app/src/main/kotlin/dev/gym/companion/GymViewModel.kt) | Coordinates loading, saving and file transfers. Runs storage work on the I/O dispatcher and publishes the updated state after a successful write. |
 | [model](../app/src/main/kotlin/dev/gym/companion/model) | Pure Kotlin workout rules. A logbook holds the current day, the routine for next time and a newest-first list of completed days. |
 | [data](../app/src/main/kotlin/dev/gym/companion/data) | Room transactions, versioned JSON history and ZIP backup validation. |
-| [ui](../app/src/main/kotlin/dev/gym/companion/ui) | Screens, editor state, keypad, photo handling, file pickers and theme. |
+| [ui](../app/src/main/kotlin/dev/gym/companion/ui) | One file per screen, plus editor state, photo handling, file pickers, shared components and theme. [GymCompanion.kt](../app/src/main/kotlin/dev/gym/companion/ui/GymCompanion.kt) switches between screens and reserves space for the keyboard and system bars. |
 
 ### Why separate the routine and history?
 
@@ -38,10 +38,10 @@ Room uses one row per completed workout and separate rows for the routine and th
 Use the [build prerequisites](../README.md#build-and-test). The first run downloads Gradle, Android dependencies and Robolectric's Android runtimes. No phone or emulator is required for the JVM tests.
 
 ```sh
-./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+./gradlew :app:assembleDebug :app:ktlintCheck :app:testDebugUnitTest :app:lintDebug
 ```
 
-Open `app/build/reports/tests/testDebugUnitTest/index.html` for test results and `app/build/reports/lint-results-debug.html` for Android lint. Review schema changes with `git diff -- app/schemas` after modifying Room entities.
+Open `app/build/reports/tests/testDebugUnitTest/index.html` for test results and `app/build/reports/lint-results-debug.html` for Android lint. `./gradlew :app:ktlintFormat` fixes most style findings. Dependency versions are in [libs.versions.toml](../gradle/libs.versions.toml). Review schema changes with `git diff -- app/schemas` after modifying Room entities.
 
 ### Refresh screenshots
 
@@ -49,7 +49,7 @@ Open `app/build/reports/tests/testDebugUnitTest/index.html` for test results and
 ./gradlew :app:testDebugUnitTest -PscreenshotDir=build/screenshots
 ```
 
-Review the PNG files under the repository's `build/screenshots/` directory. Copy the selected images to [docs/screenshots](screenshots). The [sample workout test](../app/src/test/kotlin/dev/gym/companion/ui/SampleWorkoutTest.kt) renders the example history, keypad and editor. The [workout flow test](../app/src/test/kotlin/dev/gym/companion/ui/GymFlowTest.kt) captures the home screen and Settings. Dates on the home screen follow the test device clock. The [Shiba test](../app/src/test/kotlin/dev/gym/companion/ui/ShibaTest.kt) renders all six launcher icons in one image.
+Review the PNG files under the repository's `build/screenshots/` directory. Copy the selected images to [docs/screenshots](screenshots). The [sample workout test](../app/src/test/kotlin/dev/gym/companion/ui/SampleWorkoutTest.kt) renders the example history, keypad and editor. The [settings test](../app/src/test/kotlin/dev/gym/companion/ui/SettingsTest.kt) captures Settings. The [Shiba test](../app/src/test/kotlin/dev/gym/companion/ui/ShibaTest.kt) renders all six launcher icons in one image.
 
 ## Release builds
 

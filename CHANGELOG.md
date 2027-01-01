@@ -8,6 +8,8 @@ Versions follow `major.minor.patch`.
 - Fixed: finishing a day without exercises no longer clears the routine.
 - Fixed: imported days keep the photos of machines already on the phone.
 - Fixed: photos that nothing uses are deleted from the phone.
+- Screen readers announce the reps and weight of each set and the selected theme.
+- The launcher icon supports Android's themed icons.
 
 ## 1.0.5 – 2026-12-19
 

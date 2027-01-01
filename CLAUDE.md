@@ -12,13 +12,14 @@ Read only what the task needs:
 ## Commands
 
 ```sh
-./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug          # full check
+./gradlew :app:assembleDebug :app:ktlintCheck :app:testDebugUnitTest :app:lintDebug   # full check
+./gradlew :app:ktlintFormat                                                 # fix style
 ./gradlew :app:testDebugUnitTest --tests '*WorkoutTest'                     # one class
 ```
 
 - GitHub Actions runs the full check on every push ([check.yml](.github/workflows/check.yml)). Releases are still built and signed by hand.
-- Needs `ANDROID_HOME` with Platform 35 and Build Tools 35.0.0. JDK 17 is the documented version; 21 also works.
-- Baseline: 33 tests pass, lint has 0 errors and 7 warnings (6 dependency updates, 1 monochrome icon).
+- Needs JDK 21 (Robolectric requires it for Android 17) and `ANDROID_HOME` with Platform 37.1. Library versions are in `gradle/libs.versions.toml`.
+- Baseline: 48 test runs pass, and lint and ktlint report nothing except newer library versions over time.
 - Cloud sessions must be allowed to reach `dl.google.com` for the SDK. If Maven Central answers 429, use its Google mirror through a Gradle init script outside the repo.
 
 ## Where things are
@@ -31,11 +32,14 @@ Paths are under `app/src/main/kotlin/dev/gym/companion/`. Tests mirror them.
 | `GymViewModel.kt` | The only writer. `commit(next)` saves, then publishes `book` |
 | `data/GymDatabase.kt` | One `Snapshot` table of JSON rows: `active`, `routine`, `day:<id>` |
 | `data/HistoryFile.kt`, `data/Backup.kt` | JSON history and ZIP backup |
-| `ui/GymCompanion.kt` | Navigation (a saved `page` string), Home, History, Settings |
+| `ui/GymCompanion.kt` | Space for system bars, storage errors, navigation (a saved `page` string) |
+| `ui/HomeScreen.kt`, `ui/HistoryScreen.kt`, `ui/SettingsScreen.kt`, `ui/TransferActions.kt` | The smaller screens; import, export and backup buttons |
 | `ui/DayScreen.kt` | Exercise list for live and past days, drag to reorder |
 | `ui/ExerciseEditor.kt`, `ui/EditorDraft.kt` | Editor and keypad UI; its pure, testable state |
 | `ui/ExercisePhoto.kt` | Camera, gallery, resizing |
-| `ui/GymTheme.kt`, `LauncherIcon.kt` | Themes and glyphs; launcher icon switching |
+| `ui/GymTheme.kt`, `ui/Symbols.kt`, `ui/Components.kt`, `LauncherIcon.kt` | Themes; icons; shared UI parts; launcher icon switching |
+
+UI texts are in `app/src/main/res/values/strings.xml`.
 
 ## Product decisions
 
@@ -67,21 +71,22 @@ The owner chose these. Don't "fix" them without asking.
 - `commit` and the other ViewModel actions silently do nothing while `busy`.
 - Weights are integer grams. Use `grams()` and `kg()`, never floating-point math.
 - `sets` is empty (untouched) or has three entries (saved, possibly blank). `rightReps` null means one-sided; empty means alternating but untouched.
-- `Exercise("Cable row LR")` and `"Side plank LR"` become alternating by default for old data. Avoid these names in unrelated tests.
+- `Exercise("… LR")` becomes alternating by default, for data from before 1.0.4. Avoid such names in unrelated tests.
 
 **UI**
-- The editor is deliberately an in-window overlay, not a `Dialog`. That fixed buttons hidden behind the three-button navigation bar. Keep the insets in `MainActivity`.
+- The editor is deliberately an in-window overlay, not a `Dialog`. That fixed buttons hidden behind the three-button navigation bar. Keep the insets in `ui/GymCompanion.kt`.
 - `BitmapFactory.Options.inSampleSize` starts at 0. Set it to 1 before dividing (this broke all photo imports before 1.0.3).
 - Switch launcher aliases only in `onStop`.
 
 **Tests**
-- UI tests are Robolectric only. The camera, navigation bar and launcher icon fixes are not confirmed on a real phone.
-- A separate UI test for deleting a day timed out at startup and the cause was never found. Extend the flow in `GymFlowTest` instead.
-- `click("Save")` there waits for the editor to close. Use `performClick()` directly if a confirmation follows.
+- UI tests are Robolectric only. Camera, gallery, navigation bar, icon switching, process death, backup and an in-place update were also checked by hand on an Android 8 emulator, but not yet on Android 17 or a real phone.
+- Extend `AppTest` to drive the whole app. `open(book)` starts from prepared data, `submit("Save")` waits for the editor to close.
+- Keep the explicit `GymViewModel.Factory`. Android's default one holds on to the first test's `Application`, so later tests would read its database.
+- When polling in a test, read state inside `ui.runOnIdle`, otherwise the main thread never runs.
 
 ## Versions and releases
 
-- Use `major.minor.patch`, continuing from `versionName` in `app/build.gradle`.
+- Use `major.minor.patch`, continuing from `versionName` in `app/build.gradle.kts`.
 - Never change the version unless the owner asks for a release. Then suggest patch (fixes), minor (new features) or major (breaking changes or big redesign) and wait for their OK.
 - Increase `versionCode` for every new APK.
 - Signed APKs go to GitHub Releases under the tag `v<version>`, with their SHA-256 checksum. Move the Unreleased notes in [CHANGELOG.md](CHANGELOG.md) under the new version. The docs link to the latest release, so they need no version edits.

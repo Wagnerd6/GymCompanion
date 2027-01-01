@@ -8,9 +8,15 @@ Use Android 8.0 or later. Download the APK from the [latest release](https://git
 
 If GymCompanion is already installed, choose **Update**. Signed releases can update earlier signed versions in place. Before uninstalling, clearing storage or changing phones, save a ZIP backup outside the app. A local debug build uses a different signing key.
 
-Open the gear on the home screen for **Settings**. Choose Lime, Sky blue, Lavender, Tangerine, Rose or Mint. The Shiba’s headband matches the selected accent. The launcher icon switches when you leave the app. Some launchers cache icons briefly or move the shortcut back to the app drawer. **Current version** appears at the bottom.
+Open the gear on the home screen for **Settings**. Choose Lime, Sky blue, Lavender, Tangerine, Rose or Mint. The Shiba’s headband matches the selected accent. The launcher icon switches when you leave the app. On Android 13 or later, themed icons use the phone's own colors instead. Some launchers cache icons briefly or move the shortcut back to the app drawer. **Current version** appears at the bottom.
 
 <img src="screenshots/headbands.png" width="520" alt="Shiba headbands in Lime, Sky blue, Lavender, Tangerine, Rose and Mint">
+
+## Try the sample workout
+
+1. Save the [sample JSON](../app/src/test/resources/sample-history.json) with **Download raw file**. In the app, choose **Settings → Import history** and confirm.
+2. Open **History → Sat, Mar 15, 2025**. The leg press starts at 70 kg and drops to 65 kg for the last set. The single-arm row has separate left and right reps.
+3. On a fresh install, go back and choose **New Gym Day**. The leg press starts at 65 kg, the skipped calf raise returns and all sets are blank.
 
 ## Log a workout
 
@@ -31,7 +37,7 @@ Check **Alternating sides** to get three sets each for left and right. Tap any o
   <img src="screenshots/settings.png" width="36%" alt="Settings showing color themes, transfer options and the installed version">
 </p>
 
-When you turn the option off and the reps differ, the app asks before keeping only the left row. In older data, GymCompanion recognizes the exercise names **Cable row LR** and **Side plank LR** and initially copies their reps to both sides.
+When you turn the option off and the reps differ, the app asks before keeping only the left row. In data from before version 1.0.4, exercises whose name ends in **LR** open with the same reps on both sides.
 
 ## Correct or delete a past day
 

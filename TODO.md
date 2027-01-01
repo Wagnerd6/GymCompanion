@@ -20,4 +20,4 @@ Requested by the owner. They replace some product decisions in [CLAUDE.md](CLAUD
 
 ## Project
 
-- [ ] Check camera, gallery, three-button navigation and launcher icon switching on a real phone.
+- [ ] Before the next release, check camera, gallery, three-button navigation and launcher icon switching on a real phone, ideally with Android 17. An Android 8 emulator passed.
