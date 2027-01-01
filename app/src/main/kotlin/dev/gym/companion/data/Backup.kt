@@ -4,7 +4,10 @@ import android.graphics.BitmapFactory
 import dev.gym.companion.model.Exercise
 import dev.gym.companion.model.Logbook
 import dev.gym.companion.model.logJson
-import java.io.*
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -14,6 +17,7 @@ import kotlinx.serialization.encodeToString
 // Preserve the entry name used by existing ZIP backups.
 internal const val BACKUP_ENTRY = "gym-log-v1.json"
 internal const val MAX_LOG = 12 * 1024 * 1024
+internal const val MAX_ROW = 1_000_000
 private const val MAX_PHOTO = 6 * 1024 * 1024
 
 fun Logbook.photoNames(): Set<String> =
@@ -21,8 +25,11 @@ fun Logbook.photoNames(): Set<String> =
 
 private fun Logbook.withoutPhotos(names: Set<String>): Logbook {
     fun List<Exercise>.strip() = map { if (it.photo in names) it.copy(photo = null) else it }
-    return Logbook(active?.let { it.copy(exercises = it.exercises.strip()) }, routine.strip(),
-        history.map { it.copy(exercises = it.exercises.strip()) })
+    return Logbook(
+        active?.let { it.copy(exercises = it.exercises.strip()) },
+        routine.strip(),
+        history.map { it.copy(exercises = it.exercises.strip()) },
+    )
 }
 
 // A lost photo must not block the backup of the workouts. Returns how many photos were left out.
@@ -65,37 +72,30 @@ internal fun InputStream.readLimited(limit: Int): ByteArray {
     }
 }
 
-// Read only known entries. Never overwrite an existing image, even on a failed restore.
+/**
+ * Reads a file written by [exportTo]. It can come from anywhere, so anything unexpected or too large is rejected.
+ * A failed restore removes the photos it added and never overwrites an existing one.
+ */
 fun readBackup(input: InputStream, photos: File): Logbook {
     val created = mutableListOf<File>()
     try {
         return ZipInputStream(input.buffered()).use { zip ->
             require(zip.nextEntry?.name == BACKUP_ENTRY)
             val log = logJson.decodeFromString<Logbook>(zip.readLimited(MAX_LOG).decodeToString())
-            val days = log.history + listOfNotNull(log.active)
-            require(days.distinctBy { it.id }.size == days.size)
-            days.forEach { day ->
-                require(UUID.fromString(day.id).toString() == day.id)
-                require(logJson.encodeToString(day).toByteArray().size < 1_000_000)
-            }
-            require(log.routine.distinctBy { it.id }.size == log.routine.size)
-            require(logJson.encodeToString(log.routine).toByteArray().size < 1_000_000)
-            for (exercise in days.flatMap { it.exercises } + log.routine) {
-                require(UUID.fromString(exercise.id).toString() == exercise.id)
-            }
+            log.requireValid()
             val missing = log.photoNames().toMutableSet()
             while (true) {
                 val name = zip.nextEntry?.name ?: break
                 require(missing.remove(name))
                 val bytes = zip.readLimited(MAX_PHOTO)
-                val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-                require(options.outMimeType == "image/jpeg" && options.outWidth in 1..2048 && options.outHeight in 1..2048)
+                requireJpeg(bytes)
                 val photo = File(photos, name)
                 if (photo.createNewFile()) {
                     created.add(photo)
                     photo.writeBytes(bytes)
-                } else require(photo.readBytes().contentEquals(bytes))
+                } else {
+                    require(photo.readBytes().contentEquals(bytes))
+                }
             }
             require(missing.isEmpty())
             log
@@ -104,4 +104,21 @@ fun readBackup(input: InputStream, photos: File): Logbook {
         created.forEach { it.delete() }
         throw e
     }
+}
+
+private fun Logbook.requireValid() {
+    val days = history + listOfNotNull(active)
+    require(days.distinctBy { it.id }.size == days.size)
+    require(routine.distinctBy { it.id }.size == routine.size)
+    val ids = days.map { it.id } + (days.flatMap { it.exercises } + routine).map { it.id }
+    require(ids.all { UUID.fromString(it).toString() == it })
+    // SQLite can't read back rows of about 2 MB or more.
+    require(days.all { logJson.encodeToString(it).toByteArray().size < MAX_ROW })
+    require(logJson.encodeToString(routine).toByteArray().size < MAX_ROW)
+}
+
+private fun requireJpeg(bytes: ByteArray) {
+    val image = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, image)
+    require(image.outMimeType == "image/jpeg" && image.outWidth in 1..2048 && image.outHeight in 1..2048)
 }

@@ -1,0 +1,151 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">GymCompanion</string>
+
+    <!-- Shared -->
+    <string name="add_exercise">Add exercise</string>
+    <string name="back">Back</string>
+    <string name="bodyweight">Bodyweight</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="done">Done</string>
+    <string name="finish">Finish</string>
+    <string name="history">History</string>
+    <string name="kilograms">%1$s kg</string>
+    <string name="left">Left</string>
+    <string name="ok">OK</string>
+    <string name="restore">Restore</string>
+    <string name="right">Right</string>
+    <string name="save">Save</string>
+    <string name="set_number">Set %1$d</string>
+    <string name="settings">Settings</string>
+    <string name="weight">Weight</string>
+    <plurals name="exercises">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
+    <plurals name="sets">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+
+    <!-- Home and history -->
+    <string name="new_gym_day">New Gym Day</string>
+    <string name="continue_gym_day">Continue Gym Day</string>
+    <string name="exercises_logged" tools:ignore="PluralsCandidate">%1$d of %2$d exercises logged</string>
+    <string name="history_empty_title">No gym days yet</string>
+    <string name="history_empty_text">Finish a gym day to see it here.</string>
+
+    <!-- Gym day -->
+    <string name="gym_day">Gym Day</string>
+    <string name="past_gym_day">Past Gym Day</string>
+    <string name="day_empty_title">No exercises yet</string>
+    <string name="day_empty_text">Tap + to add your first exercise.</string>
+    <string name="exercise">Exercise</string>
+    <string name="bodyweight_short">BW</string>
+    <string name="kg">kg</string>
+    <string name="exercise_side">%1$s, %2$s</string>
+    <string name="exercise_set">%1$s, set %2$d</string>
+    <plurals name="reps">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
+    <string name="no_reps">No reps</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="hidden_exercises">Hidden (%1$d)</string>
+    <string name="finish_title">Finish gym day?</string>
+    <string name="finish_text">%1$s logged. Skipped and hidden exercises will return next time.</string>
+    <string name="delete_gym_day">Delete gym day</string>
+    <string name="delete_gym_day_title">Delete gym day?</string>
+    <string name="delete_gym_day_text">Are you sure you want to permanently delete the entire workout from %1$s? This cannot be undone.</string>
+
+    <!-- Exercise editor -->
+    <string name="new_exercise">New exercise</string>
+    <string name="edit_exercise">Edit exercise</string>
+    <string name="details">Details</string>
+    <string name="exercise_name">Exercise name</string>
+    <string name="weight_kg">Weight (kg)</string>
+    <string name="increase_weight">Increase weight</string>
+    <string name="decrease_weight">Decrease weight</string>
+    <string name="weight_step">Weight step</string>
+    <string name="weight_step_kg">Weight step (kg)</string>
+    <string name="optional">Optional</string>
+    <string name="alternating_sides">Alternating sides</string>
+    <string name="reps_label">Reps</string>
+    <string name="different_weight">Different weight</string>
+    <string name="set_weight_kg" tools:ignore="PluralsCandidate">Set %1$d weight (kg)</string>
+    <string name="weight_both_sides">This weight applies to both sides.</string>
+    <string name="use_main_weight">Use main weight</string>
+    <string name="next_set">Next set</string>
+    <string name="next_side">Next side</string>
+    <string name="key_digit">Key %1$s</string>
+    <string name="key_erase">Backspace</string>
+    <string name="issue_name">Enter an exercise name.</string>
+    <string name="issue_weight">Enter a weight or select Bodyweight.</string>
+    <string name="issue_step">Enter a positive step or clear it.</string>
+    <string name="issue_reps">Enter 1–999 reps or clear the field.</string>
+    <string name="hide_exercise">Hide for this day</string>
+    <string name="delete_exercise">Delete exercise</string>
+    <string name="delete_exercise_title">Delete %1$s?</string>
+    <string name="delete_exercise_live">This removes the exercise from this gym day and future days. Past days stay unchanged.</string>
+    <string name="delete_exercise_past">This removes the exercise from this entry only.</string>
+    <string name="one_side_title">Turn off alternating sides?</string>
+    <string name="one_side_text">Only the left row will be saved. The right row has different reps.</string>
+    <string name="one_side_confirm">Keep left only</string>
+
+    <!-- Photos -->
+    <string name="exercise_photo">Exercise photo</string>
+    <string name="add_photo">Add photo</string>
+    <string name="view_photo">View photo</string>
+    <string name="take_photo">Take photo</string>
+    <string name="choose_photo">Choose from gallery</string>
+    <string name="remove_photo">Remove photo</string>
+    <string name="close_photo">Close photo</string>
+    <string name="photo_error_title">Couldn’t load photo</string>
+    <string name="photo_error_text">Try a different photo or check your camera and storage.</string>
+
+    <!-- Settings -->
+    <string name="color_theme">Color theme</string>
+    <string name="theme_lime">Lime</string>
+    <string name="theme_blue">Sky blue</string>
+    <string name="theme_violet">Lavender</string>
+    <string name="theme_orange">Tangerine</string>
+    <string name="theme_pink">Rose</string>
+    <string name="theme_mint">Mint</string>
+    <string name="workout_history">Workout history</string>
+    <string name="workout_history_text">Transfer finished gym days as JSON. The latest day supplies your next routine.</string>
+    <string name="import_history">Import history</string>
+    <string name="import_history_title">Import history?</string>
+    <string name="import_history_text">Add new days from this file. Existing entries and any exercises in your current workout will be kept.</string>
+    <string name="import_history_confirm">Import</string>
+    <string name="import_history_empty">No new gym days</string>
+    <plurals name="import_history_done">
+        <item quantity="one">Imported %d gym day</item>
+        <item quantity="other">Imported %d gym days</item>
+    </plurals>
+    <string name="export_history">Export history</string>
+    <string name="export_history_done">History exported</string>
+    <string name="full_backup">Full backup</string>
+    <string name="full_backup_text">A ZIP backup also includes your current gym day and photos. Save one before uninstalling GymCompanion.</string>
+    <string name="save_backup">Save backup</string>
+    <string name="save_backup_done">Backup saved</string>
+    <plurals name="save_backup_incomplete">
+        <item quantity="one">Backup saved without %d missing photo</item>
+        <item quantity="other">Backup saved without %d missing photos</item>
+    </plurals>
+    <string name="restore_backup">Restore backup</string>
+    <string name="restore_backup_title">Restore backup?</string>
+    <string name="restore_backup_text">This replaces the routine, current day and history on this device. Save a backup first if you need to keep them.</string>
+    <string name="restore_backup_done">Backup restored</string>
+    <string name="current_version">Current version</string>
+
+    <!-- Storage errors -->
+    <string name="error_title">Storage error</string>
+    <string name="error_load">Could not read your workouts. Your data has not been overwritten.</string>
+    <string name="error_save">Could not save your changes. Check the available storage and try again.</string>
+    <string name="error_export_history">Could not export the history file.</string>
+    <string name="error_import_history">Could not import history. Choose a GymCompanion JSON file. Your log is unchanged.</string>
+    <string name="error_save_backup">Could not save the backup. Check your storage.</string>
+    <string name="error_restore_backup">Could not restore this backup. Your workouts are unchanged.</string>
+    <string name="try_again">Try again</string>
+</resources>

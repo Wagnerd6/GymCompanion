@@ -6,8 +6,8 @@ import dev.gym.companion.model.LiftSet
 import dev.gym.companion.model.Logbook
 import dev.gym.companion.model.grams
 import dev.gym.companion.model.kg
-import dev.gym.companion.model.legacyAlternating
 import dev.gym.companion.model.logJson
+import dev.gym.companion.model.namedForBothSides
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.LocalDate
@@ -42,11 +42,15 @@ private data class HistoryRow(
         return Exercise(
             rightReps = when {
                 alternatingSides -> rightReps
-                version == 1 && legacyAlternating(name) -> reps
+                version == 1 && namedForBothSides(name) -> reps
                 else -> null
             },
-            id = checkedId(id), name = name, weight = weightKg?.toGrams(), step = stepKg?.toGrams(),
-            hidden = skipped, sets = reps.mapIndexed { i, n -> LiftSet(n, setWeightsKg.getOrNull(i)?.toGrams()) },
+            id = checkedId(id),
+            name = name,
+            weight = weightKg?.toGrams(),
+            step = stepKg?.toGrams(),
+            hidden = skipped,
+            sets = reps.mapIndexed { i, n -> LiftSet(n, setWeightsKg.getOrNull(i)?.toGrams()) },
         )
     }
 }
@@ -57,12 +61,18 @@ private val historyJson = Json { prettyPrint = true }
 
 fun Logbook.writeHistory(output: OutputStream) {
     val days = history.map { day ->
-        HistoryDay(day.id, day.date, day.exercises.map { e ->
-            HistoryRow(e.id, e.name, e.weight?.kg()?.toDouble(), e.sets.map { it.reps },
-                e.hidden, e.step?.kg()?.toDouble(),
-                if (e.sets.any { it.weight != null }) e.sets.map { it.weight?.kg()?.toDouble() } else emptyList(),
-                e.alternatingSides, e.rightReps.orEmpty())
-        })
+        HistoryDay(
+            day.id,
+            day.date,
+            day.exercises.map { e ->
+                HistoryRow(
+                    e.id, e.name, e.weight?.kg()?.toDouble(), e.sets.map { it.reps },
+                    e.hidden, e.step?.kg()?.toDouble(),
+                    if (e.sets.any { it.weight != null }) e.sets.map { it.weight?.kg()?.toDouble() } else emptyList(),
+                    e.alternatingSides, e.rightReps.orEmpty(),
+                )
+            },
+        )
     }
     val bytes = historyJson.encodeToString(HistoryFile(2, days)).toByteArray()
     require(bytes.size <= MAX_LOG)
@@ -75,7 +85,7 @@ fun Logbook.withHistory(input: InputStream): Logbook {
     val existing = history.mapTo(mutableSetOf()) { it.id }
     val incoming = file.days.map { day ->
         val entry = GymDay(day.exercises.map { it.exercise(file.version) }, day.date, checkedId(day.id))
-        require(entry.id != active?.id && logJson.encodeToString(entry).toByteArray().size < 1_000_000)
+        require(entry.id != active?.id && logJson.encodeToString(entry).toByteArray().size < MAX_ROW)
         entry
     }
     require(incoming.distinctBy { it.id }.size == incoming.size)

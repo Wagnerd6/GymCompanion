@@ -5,15 +5,22 @@ import dev.gym.companion.model.GymDay
 import dev.gym.companion.model.LiftSet
 import dev.gym.companion.model.Logbook
 import java.io.ByteArrayOutputStream
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HistoryFileTest {
-    private val last = GymDay(listOf(
-        Exercise("Press", 37500, 2500, sets = listOf(LiftSet(12), LiftSet(9, 35000), LiftSet())),
-        Exercise("Press", 55000, hidden = true),
-        Exercise("Push-ups", sets = List(3) { LiftSet(15) }),
-    ), "2026-12-12")
+    private val last = GymDay(
+        listOf(
+            Exercise("Press", 37500, 2500, sets = listOf(LiftSet(12), LiftSet(9, 35000), LiftSet())),
+            Exercise("Press", 55000, hidden = true),
+            Exercise("Push-ups", sets = List(3) { LiftSet(15) }),
+        ),
+        "2026-12-12",
+    )
     private val prior = GymDay(listOf(Exercise("Squat", 32000)), "2026-12-05")
     private fun Logbook.file() = ByteArrayOutputStream().also { writeHistory(it) }.toByteArray().inputStream()
 
@@ -54,8 +61,10 @@ class HistoryFileTest {
     @Test fun importKeepsLocalPhotosAndRoutine() {
         val (row, curl) = List(2) { Exercise("Machine $it", 20000, photo = "${java.util.UUID.randomUUID()}.jpg") }
         // The photo of the second machine was removed after the earlier day.
-        val local = Logbook(routine = listOf(row, curl.copy(photo = null)),
-            history = listOf(GymDay(listOf(row, curl), "2026-12-01")))
+        val local = Logbook(
+            routine = listOf(row, curl.copy(photo = null)),
+            history = listOf(GymDay(listOf(row, curl), "2026-12-01")),
+        )
         val result = local.withHistory(Logbook(history = listOf(GymDay(listOf(row, curl), "2026-12-30"))).file())
         assertEquals(listOf(row.photo, null), result.routine.map { it.photo })
         assertEquals(listOf(row.photo, null), result.history.first().exercises.map { it.photo })

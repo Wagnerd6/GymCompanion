@@ -9,22 +9,42 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
+import dev.gym.companion.R
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -82,48 +102,78 @@ fun PhotoPicker(file: String?, change: (String?) -> Unit) {
         if (uri != null) load(uri)
     }
     val camera = rememberLauncherForActivityResult(TakePicture()) { success ->
-        if (success) load(Uri.fromFile(context.cameraFile()), camera = true)
-        else context.cameraFile().delete()
+        if (success) {
+            load(Uri.fromFile(context.cameraFile()), camera = true)
+        } else {
+            context.cameraFile().delete()
+        }
     }
-    Box(Modifier.padding(top = 6.dp).size(56.dp).clip(RoundedCornerShape(14.dp))
-        .background(Raised).clickable(enabled = !busy) { picking = true },
-        contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.padding(top = 6.dp).size(56.dp).clip(RoundedCornerShape(14.dp))
+            .background(Raised).clickable(enabled = !busy) { picking = true },
+        contentAlignment = Alignment.Center,
+    ) {
         when {
             busy -> CircularProgressIndicator()
             file != null -> Photo(file, Modifier.fillMaxSize())
-            else -> Glyph(Symbol.Camera, accent, label = "Add photo")
+            else -> Glyph(Symbol.Camera, accent, label = stringResource(R.string.add_photo))
         }
     }
-    if (picking) AlertDialog(
-        onDismissRequest = { picking = false },
-        title = { Text("Exercise photo", style = MaterialTheme.typography.titleLarge) },
-        text = {
-            Column {
-                if (file != null) TextButton(onClick = { picking = false; viewing = true }) { Text("View photo") }
-                TextButton(onClick = {
-                    picking = false
-                    try {
-                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", context.cameraFile())
-                        camera.launch(uri)
-                    } catch (_: Exception) { error = true }
-                }) { Text("Take photo") }
-                TextButton(onClick = {
-                    picking = false
-                    try {
-                        gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
-                    } catch (_: Exception) { error = true }
-                }) { Text("Choose from gallery") }
-                if (file != null) TextButton(onClick = { picking = false; change(null) }) {
-                    Text("Remove photo", color = Danger)
+    if (picking) {
+        AlertDialog(
+            onDismissRequest = { picking = false },
+            title = { Text(stringResource(R.string.exercise_photo), style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column {
+                    if (file != null) {
+                        TextButton(onClick = {
+                            picking = false
+                            viewing = true
+                        }) { Text(stringResource(R.string.view_photo)) }
+                    }
+                    TextButton(onClick = {
+                        picking = false
+                        try {
+                            val uri = FileProvider.getUriForFile(
+                                context,
+                                "${context.packageName}.files",
+                                context.cameraFile(),
+                            )
+                            camera.launch(uri)
+                        } catch (_: Exception) {
+                            error = true
+                        }
+                    }) { Text(stringResource(R.string.take_photo)) }
+                    TextButton(onClick = {
+                        picking = false
+                        try {
+                            gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+                        } catch (_: Exception) {
+                            error = true
+                        }
+                    }) { Text(stringResource(R.string.choose_photo)) }
+                    if (file != null) {
+                        TextButton(onClick = {
+                            picking = false
+                            change(null)
+                        }) {
+                            Text(stringResource(R.string.remove_photo), color = Danger)
+                        }
+                    }
                 }
-            }
-        }, confirmButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } })
+            },
+            confirmButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     if (viewing && file != null) PhotoView(file) { viewing = false }
-    if (error) AlertDialog(
-        onDismissRequest = { error = false },
-        title = { Text("Couldn’t load photo") },
-        text = { Text("Try a different photo or check your camera and storage.") },
-        confirmButton = { TextButton(onClick = { error = false }) { Text("OK") } })
+    if (error) {
+        AlertDialog(
+            onDismissRequest = { error = false },
+            title = { Text(stringResource(R.string.photo_error_title)) },
+            text = { Text(stringResource(R.string.photo_error_text)) },
+            confirmButton = { TextButton(onClick = { error = false }) { Text(stringResource(R.string.ok)) } },
+        )
+    }
 }
 
 @Composable
@@ -138,8 +188,12 @@ fun Photo(file: String, modifier: Modifier, large: Boolean = false) {
     }
     Box(modifier.background(Raised), contentAlignment = Alignment.Center) {
         bitmap?.let {
-            Image(it.asImageBitmap(), "Exercise photo", Modifier.fillMaxSize(),
-                contentScale = if (large) ContentScale.Fit else ContentScale.Crop)
+            Image(
+                it.asImageBitmap(),
+                stringResource(R.string.exercise_photo),
+                Modifier.fillMaxSize(),
+                contentScale = if (large) ContentScale.Fit else ContentScale.Crop,
+            )
         } ?: Glyph(Symbol.Camera, Muted)
     }
 }
@@ -150,7 +204,7 @@ fun PhotoView(file: String, close: () -> Unit) {
         Box(Modifier.fillMaxWidth().fillMaxHeight(.76f).clip(RoundedCornerShape(20.dp))) {
             Photo(file, Modifier.fillMaxSize(), large = true)
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-                Tool(Symbol.Close, "Close photo", filled = true, onClick = close)
+                Tool(Symbol.Close, stringResource(R.string.close_photo), filled = true, onClick = close)
             }
         }
     }

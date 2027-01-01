@@ -54,8 +54,11 @@ abstract class LogDao {
     @Transaction
     open fun save(old: Logbook, next: Logbook) {
         if (old.active !== next.active) {
-            if (next.active == null) clearActive()
-            else put(Snapshot("active", logJson.encodeToString(next.active)))
+            if (next.active == null) {
+                clearActive()
+            } else {
+                put(Snapshot("active", logJson.encodeToString(next.active)))
+            }
         }
         if (old.routine !== next.routine) put(Snapshot("routine", logJson.encodeToString(next.routine)))
         if (old.history !== next.history) {

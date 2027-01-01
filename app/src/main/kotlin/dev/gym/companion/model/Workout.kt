@@ -24,9 +24,9 @@ data class LiftSet(val reps: Int? = null, val weight: Int? = null) {
     }
 }
 
-// Only old snapshots and backups lack the rightReps key. An explicit null stays single-sided.
-internal fun legacyAlternating(name: String) =
-    name.equals("Cable row LR", ignoreCase = true) || name.equals("Side plank LR", ignoreCase = true)
+// Before version 1.0.4, "LR" in the name was the only sign that an exercise trains both sides.
+// Data saved since then states it in rightReps, where an explicit null means one side.
+internal fun namedForBothSides(name: String) = name.endsWith(" LR", ignoreCase = true)
 
 @Serializable
 data class Exercise(
@@ -38,7 +38,7 @@ data class Exercise(
     val hidden: Boolean = false,
     val sets: List<LiftSet> = emptyList(),
     // null = single row, empty = alternating with no sets entered yet.
-    val rightReps: List<Int?>? = if (legacyAlternating(name)) sets.map { it.reps } else null,
+    val rightReps: List<Int?>? = if (namedForBothSides(name)) sets.map { it.reps } else null,
 ) {
     init {
         require(name.isNotBlank())
@@ -60,8 +60,12 @@ data class Exercise(
 
     fun forNextDay(): Exercise {
         val last = if (hidden) null else sets.indices.lastOrNull { logged(it) }
-        return copy(weight = last?.let { sets[it].weight } ?: weight, hidden = false,
-            sets = emptyList(), rightReps = rightReps?.let { emptyList() })
+        return copy(
+            weight = last?.let { sets[it].weight } ?: weight,
+            hidden = false,
+            sets = emptyList(),
+            rightReps = rightReps?.let { emptyList() },
+        )
     }
 }
 
@@ -78,9 +82,11 @@ data class GymDay(
 
     fun save(item: Exercise): GymDay {
         val index = exercises.indexOfFirst { it.id == item.id }
-        return copy(exercises = exercises.toMutableList().apply {
-            if (index < 0) add(item) else set(index, item)
-        })
+        return copy(
+            exercises = exercises.toMutableList().apply {
+                if (index < 0) add(item) else set(index, item)
+            },
+        )
     }
 
     fun remove(item: Exercise) = copy(exercises = exercises.filterNot { it.id == item.id })
@@ -101,8 +107,11 @@ data class Logbook(
 ) {
     fun start() = if (active == null) copy(active = GymDay(routine)) else this
 
-    fun update(day: GymDay): Logbook = if (day.id == active?.id) copy(active = day)
-        else copy(history = history.map { if (it.id == day.id) day else it })
+    fun update(day: GymDay): Logbook = if (day.id == active?.id) {
+        copy(active = day)
+    } else {
+        copy(history = history.map { if (it.id == day.id) day else it })
+    }
 
     fun deletePastDay(id: String): Logbook {
         val index = history.indexOfFirst { it.id == id }

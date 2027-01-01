@@ -13,4 +13,7 @@
             </layer-list>
         </inset>
     </foreground>
+    <monochrome>
+        <inset android:drawable="@drawable/companion_mono" android:inset="18%" />
+    </monochrome>
 </adaptive-icon>

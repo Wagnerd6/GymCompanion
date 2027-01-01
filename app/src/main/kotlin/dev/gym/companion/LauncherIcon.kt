@@ -29,9 +29,11 @@ internal fun Context.syncLauncherIcon(theme: Theme) {
         for (old in enabled) if (old != theme) add(alias(old) to COMPONENT_ENABLED_STATE_DISABLED)
     }
     if (Build.VERSION.SDK_INT >= 33) {
-        manager.setComponentEnabledSettings(changes.map { (component, state) ->
-            PackageManager.ComponentEnabledSetting(component, state, DONT_KILL_APP)
-        })
+        manager.setComponentEnabledSettings(
+            changes.map { (component, state) ->
+                PackageManager.ComponentEnabledSetting(component, state, DONT_KILL_APP)
+            },
+        )
     } else {
         for ((component, state) in changes) {
             manager.setComponentEnabledSetting(component, state, DONT_KILL_APP)

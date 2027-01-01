@@ -1,7 +1,9 @@
 package dev.gym.companion.ui
 
 import dev.gym.companion.model.Exercise
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EditorDraftTest {
@@ -32,7 +34,7 @@ class EditorDraftTest {
         val draft = EditorDraft.from(null).copy(name = "Leg press", weight = "85")
         assertTrue(draft.exercise(null).sets.isEmpty())
         assertNull(draft.exercise(null).step)
-        assertNotNull(draft.copy(step = "0").error())
-        assertNotNull(draft.copy(weight = "").error())
+        assertEquals(Issue.STEP, draft.copy(step = "0").issue())
+        assertEquals(Issue.WEIGHT, draft.copy(weight = "").issue())
     }
 }

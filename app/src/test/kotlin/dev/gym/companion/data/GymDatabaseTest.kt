@@ -5,7 +5,9 @@ import dev.gym.companion.model.Exercise
 import dev.gym.companion.model.GymDay
 import dev.gym.companion.model.LiftSet
 import dev.gym.companion.model.Logbook
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -31,7 +33,9 @@ class GymDatabaseTest {
             assertEquals(60000, restored.finish().start().active!!.exercises.single().weight)
             dao.save(restored, restored.deletePastDay(previous.id))
             assertEquals(Logbook(active = active), dao.read())
-        } finally { db.close() }
+        } finally {
+            db.close()
+        }
     }
 
     @Test fun resumeFinishAndCorrectWithoutChangingRoutine() {
@@ -53,6 +57,8 @@ class GymDatabaseTest {
             dao.save(saved, saved.update(old.copy(exercises = emptyList())))
             assertTrue(dao.read().history.last().exercises.isEmpty())
             assertEquals(old.exercises, dao.read().start().active!!.exercises)
-        } finally { db.close() }
+        } finally {
+            db.close()
+        }
     }
 }

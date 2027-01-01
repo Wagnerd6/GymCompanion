@@ -5,8 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import dev.gym.companion.data.withHistory
 import dev.gym.companion.model.Logbook
 import org.junit.Assert.assertEquals
@@ -14,12 +17,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w390dp-h844dp-xhdpi")
 class SampleWorkoutTest {
     @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
 
@@ -30,11 +29,17 @@ class SampleWorkoutTest {
         ui.setContent {
             GymTheme(Theme.LIME) {
                 Box(Modifier.background(Ink)) {
-                    DayScreen(day.value, live = false, back = {}, finish = {}, deleteDay = {},
+                    DayScreen(
+                        day.value,
+                        live = false,
+                        back = {},
+                        finish = {},
+                        deleteDay = {},
                         save = { updated, done ->
                             day.value = updated
                             done()
-                        })
+                        },
+                    )
                 }
             }
         }

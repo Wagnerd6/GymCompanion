@@ -5,8 +5,13 @@ import dev.gym.companion.data.writeHistory
 import dev.gym.companion.ui.EditorDraft
 import dev.gym.companion.ui.Field
 import java.io.ByteArrayOutputStream
+import java.util.UUID
 import kotlinx.serialization.encodeToString
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AlternatingTest {
@@ -48,20 +53,19 @@ class AlternatingTest {
         assertEquals(listOf(null, 7, null), one.rightReps)
     }
 
-    @Test fun missingLegacyFieldMirrorsOnlyTheExampleAndOptOutPersists() {
+    @Test fun oldDataNamesTheSidesWhileNewDataStatesThem() {
         val old = """{"name":"Cable row LR","weight":35000,"sets":[{"reps":12},{"reps":15},{"reps":15}]}"""
         val migrated = logJson.decodeFromString<Exercise>(old)
         assertEquals(listOf(12, 15, 15), migrated.rightReps)
         assertEquals(35000, migrated.weight)
-        assertTrue(logJson.decodeFromString<Exercise>("""{"name":"Side plank LR"}""").alternatingSides)
-        assertFalse(logJson.decodeFromString<Exercise>("""{"name":"Another LR"}""").alternatingSides)
+        assertFalse(logJson.decodeFromString<Exercise>("""{"name":"Cable row"}""").alternatingSides)
         val single = migrated.copy(rightReps = null)
         assertFalse(logJson.decodeFromString<Exercise>(logJson.encodeToString(single)).alternatingSides)
     }
 
     @Test fun historyKeepsBothRowsAndLoadsOldFiles() {
-        val legacy = """{"version":1,"days":[{"id":"${java.util.UUID.randomUUID()}","date":"2026-12-12",
-            "exercises":[{"id":"${java.util.UUID.randomUUID()}","name":"Side plank LR","weightKg":null,"reps":[15,15,15]}]}]}"""
+        val legacy = """{"version":1,"days":[{"id":"${UUID.randomUUID()}","date":"2026-12-12",
+            "exercises":[{"id":"${UUID.randomUUID()}","name":"Side plank LR","weightKg":null,"reps":[15,15,15]}]}]}"""
         val log = Logbook().withHistory(legacy.byteInputStream())
         val day = log.history.single()
         val exercise = day.exercises.single()
